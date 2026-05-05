@@ -57,6 +57,15 @@
             "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '\"file_path\"[[:space:]]*:[[:space:]]*\"[^\"]*(/auth/|/payment/|/billing/|/secrets/|/migration|/migrations/|/crypto/|/infra/|terraform/)' && echo '⚠️ §32.1 Forbidden 路径：此改动需要双签（CTO + senior + 第二模型 §19）。AI 不得单方面合并；PR 必须打 requires-double-review 标签。' || true"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '\"file_path\"[[:space:]]*:[[:space:]]*\"[^\"]*(lore/|docs/design_v2\\.md|scripts/init_db\\.py)' && echo '🛑 Amphoreus CANON 守护（forbidden-paths.txt §叙事红线）：lore/ / design_v2.md / init_db.py 是世界设定圣经 + schema 唯一源，禁止 vibe coding。如确需修改：1) 走 /cto-spec specify 流程 2) 同步更新 docs/CHANGELOG.md 3) commit message 注明根因。' || true"
+          }
+        ]
       }
     ],
     "PostToolUse": [

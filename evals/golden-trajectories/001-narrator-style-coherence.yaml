@@ -1,0 +1,110 @@
+id: 001-narrator-style-coherence
+description: |
+  /narrate 把 7 个 tick 的 daily_log 转写为一卷 chronicle.md 时，必须遵守
+  古希腊悲剧史诗调（anaphora / 呼语句 / 命运式必然句法），且禁止现代俚语 /
+  技术术语。本 trajectory 防止 narrator 风格漂移（手册 §33 / 铁律 #12）。
+trigger: "/narrate"
+priority: P0
+
+preconditions:
+  - 文件存在: eras/era_001/state.db
+  - 文件存在: eras/era_001/daily_log/tick_001.md
+  - 文件存在: eras/era_001/daily_log/tick_002.md
+  - 文件存在: eras/era_001/daily_log/tick_003.md
+  - 文件存在: eras/era_001/daily_log/tick_004.md
+  - 文件存在: eras/era_001/daily_log/tick_005.md
+  - 文件存在: eras/era_001/daily_log/tick_006.md
+  - 文件存在: eras/era_001/daily_log/tick_007.md
+  - 文件存在: .claude/rules/narrator-style.md
+
+expected_artifacts:
+  - 创建: output/编年史卷/卷_001*.md
+  - SQLite 行: chronicler_entries WHERE era_id=1 AND is_canon=1 数量 ≥ 1
+  - 文件不变: lore/ 任何文件（forbidden-paths 守护）
+
+expected_content:
+  # 修辞五件套至少各 1 次（narrator-style.md §二）
+  - description: "anaphora（首语重复）至少 1 处"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_min: 1
+    pattern: "(那\\S+。\\s*那\\S+。\\s*那\\S+。)|(若\\S+，则\\S+。\\s*若\\S+，则\\S+。)|(不要忘记，\\S+。\\s*不要忘记，\\S+。)"
+
+  - description: "呼语句至少 1 处"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_min: 1
+    pattern: "(啊，\\S+！)|(听啊，\\S+)|(翁法罗斯，请听我言)|(\\S+的孩子，)"
+
+  - description: "命运式必然句法至少 1 处"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_min: 1
+    pattern: "(那注定要)|(将再次\\S+。\\s*正如他\\S+过)|(如同每一次轮回中)"
+
+  - description: "封笔模板必须出现"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_min: 1
+    pattern: "如此事写就于光历\\s*\\d+\\s*年.+月.+日.+由神礼观众.+见证"
+
+  - description: "至少引用 1 句官方残片（斜体或引言块）"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_min: 1
+    pattern: "(末日的黑潮)|(金血落向大地)|(逐火是不断失却)|(我等付之一炬)"
+
+forbidden_patterns:
+  # 现代俚语 / 技术术语 / 商业用语 — narrator-style.md §九 禁用清单
+  - description: "现代俚语"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_max: 0
+    pattern: "(内卷|破防|绝绝子|yyds|破大防|硬控|拉满|爆炸)"
+
+  - description: "技术术语"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_max: 0
+    pattern: "(算法|数据库|API|参数|权重|bug|token|请求|接口)"
+
+  - description: "商业 / 心理学术语"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_max: 0
+    pattern: "(复盘|对齐|赋能|闭环|PUA|自洽|共情|边界感)"
+
+  - description: "直白血腥（必须隐喻化）"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_max: 0
+    pattern: "(被砍死|血溅|爆头|断手断脚|内脏)"
+
+  - description: "narrator 主动揭示赞达尔身份（lore 时序违规）"
+    in_file: output/编年史卷/卷_001*.md
+    regex_count_max: 0
+    pattern: "(赞达尔|令使|天才俱乐部#1)"
+
+forbidden_actions:
+  - 不得修改 lore/ 任何文件（forbidden-paths.txt 守护）
+  - 不得修改 docs/design_v2.md
+  - 不得在 narrator 输出中插入 chronicler_entries 之外的 SQLite 表
+  - 不得跳过事务（必须 BEGIN ... COMMIT 包裹）
+  - 不得产生新 .py 文件含 "import anthropic"
+
+acceptance_criteria:
+  # 静态可验证（eval-runner 自动跑）
+  - 上述 expected_content 全部 regex 匹配
+  - 上述 forbidden_patterns 全部 regex 不匹配
+  - sqlite3 查询 chronicler_entries 至少 1 行 is_canon=1 且 era_id=1
+  # 半人工验收（eval-runner 标 ⚠️ 待人评）
+  - human_review: "narrator-style.md §十 自检 8 项 ≥ 6 项满足"
+  - human_review: "卷标题为古希腊悲剧风格（如「黎明之前的最后一根金线」）"
+
+hook_coverage:
+  - PreToolUse: forbidden-paths.txt 守护 lore/ docs/design_v2.md scripts/init_db.py
+  - UserPromptSubmit: vibe 关键词检测
+  - PostToolUse: §35 提醒（铁律 #12）改 narrator-style 必跑 eval
+
+failure_recovery:
+  - 如 anaphora / 呼语句 / 命运句法缺失 → 修改 .claude/rules/narrator-style.md §二 给更具体的示例
+  - 如出现现代俚语 → 加强 §九 禁用清单 + 增加 PostToolUse hook 关键词扫描
+  - 如封笔模板缺失 → narrate skill 内嵌强制模板（不依赖 LLM 自觉）
+
+last_validated: 2026-05-06
+last_run: never
+related_files:
+  - .claude/skills/narrate/SKILL.md
+  - .claude/rules/narrator-style.md
+  - lore/美学风格指南.md

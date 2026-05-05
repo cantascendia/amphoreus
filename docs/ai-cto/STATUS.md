@@ -1,6 +1,7 @@
 # STATUS — Amphoreus AI 世界模拟器
 
-最后更新：2026-05-06 — 首次接入 ai-playbook v3.6.2（非破坏性合并装）
+最后更新：2026-05-06 — /cto-start 第二次重跑（增量产出 4 件套 + 第一轮任务清单）
+首次更新：2026-05-06 — 接入 ai-playbook v3.6.2（非破坏性合并装）
 
 ## 一句话状态
 
@@ -51,32 +52,101 @@
 
 **不需要 codex 时**：清空 `scripts/business-paths.txt` 即可，保留通用安全护栏（forbidden-paths）。
 
-## 待办
+## 第零轮重跑产物（2026-05-06 第二次）
 
-### P0（接入后立刻做）
-- [ ] 跑一次 `/tick` 验证 settings.json hooks 不冲突
-- [ ] 跑 `/cto-harness-audit` 看叙事项目场景下 health score（基线）
-- [ ] 决定 `business-paths.txt` 是否启用（每次 tick → codex 校核可能配额吃紧）
+| 文件 | 用途 | 行数 |
+|---|---|---|
+| [VISION.md](VISION.md) | 产品愿景理解 + 成功定义（手册 §2） | ~115 |
+| [TECH-VISION.md](TECH-VISION.md) | 技术愿景 + 架构演进路线图（手册 §8 §14 §43） | ~165 |
+| [AUDIT-2026-05-06.md](AUDIT-2026-05-06.md) | 八维深度审核报告 + Health Score 6.0/10（手册 §10.5 §33 §34） | ~230 |
+| [COMPETITORS.md](COMPETITORS.md) | 5 个竞品对照 + 5 个借鉴 + 5 个警告（手册 §10.6 §12） | ~125 |
+| [CONFIG-DIFF.md](CONFIG-DIFF.md) | 现有 CLAUDE.md / AGENTS.md vs 手册模板 diff（用户审视后手动 merge） | ~110 |
 
-### P1（试跑一周后评估）
-- [ ] 如 codex review 发现真实叙事不一致 → 文档化并改 `narrator-style.md`
-- [ ] 如配额吃紧 → 改为周末批量 review 模式（注释掉 Stop hook codex 触发）
-- [ ] 写 1-2 条 eval（叙事项目的 "golden trajectory"：例如某 Era 终末必须包含黑潮溢出描写）
+**Health Score 基线**：6.0 / 10（参见 [AUDIT-2026-05-06.md §总评](AUDIT-2026-05-06.md)）。
+**Harness 健康度**：7/8 = 87.5%（仅 Eval 维度未达标）。
+**最大短板**：⑤ 测试维度 3/10（零 eval / 零 golden trajectory）— 触发铁律 #12 红线。
 
-### P2
-- [ ] 探索 §44 trajectory replay 是否对 Era 推演有用（重放某 Era 的 tick 序列）
-- [ ] 探索是否把 narrator/agent 角色档案做成 ai-playbook sub-agent 形式
+---
 
-## 假设清单（待验证）
+## 第一轮任务清单（按优先级）
 
-- ⚠️ codex 对中文叙事的 review 质量未知（gpt-5.5 中文能力 vs Claude Opus 4.6 中文能力）
-- ⚠️ `business-paths.txt` 包含 `output/` 可能导致每次 tick 都触发 review，烧 codex 配额
-- ⚠️ 现有 `.claude/skills/` 5 个 narrative skills 与新增 `cto-*` commands 之间无冲突（待实测）
+### 🔴 P0 — 本周内（产品愿景核心机制）
+
+- [ ] **T1: Era 切换端到端跑通**
+  - 验收：era_001 → era_002 spawn 成功，4 角色 memory_carryover 按 persistence_mode 正确分流
+  - 涉及文件：[.claude/skills/era-end/SKILL.md](../../.claude/skills/era-end/SKILL.md) / [scripts/init_db.py](../../scripts/init_db.py) / [eternal/](../../eternal/)
+  - 估时：2-3 tick + 1 次端到端测试
+  - 模型：Sonnet（实现） + Opus（架构 review）
+
+- [ ] **T2: 写 2 条 eval（解锁铁律 #12）**
+  - eval-1：narrator 风格 — era_001 跑 7 tick 后 chronicle.md 必含 anaphora ≥ 1 / 呼语句 ≥ 1 / 命运式句法 ≥ 1
+  - eval-2：跨 Era 记忆分流 — era_002 spawn 后 NeiKos496.persistence_mode='full'，Kalos618='wiped' 或 'seed'
+  - 验收：`/cto-eval run` 通过；CI gate 加入
+  - 涉及：`evals/golden-trajectories/` 新建目录 + 2 个 yaml
+  - 估时：1 个 tick
+  - 模型：Sonnet
+
+- [ ] **T3: era_001 连续推进至 ≥ 50 tick**
+  - 验收：跑出至少 7 卷 chronicle.md（每 7 tick 一卷）
+  - 涉及：`/tick` × 50
+  - 估时：50 tick × 1-2 min/tick ≈ 1-2 hr
+  - 模型：tick → Sonnet；narrate → Opus
+
+### 🟠 P1 — 两周内（产品差异化护城河）
+
+- [ ] **T4: 充实 4 角色 persona + memory**
+  - 验收：HapLotes405 / SkeMma720 / NeiKos496 三人达到 [Kalos618](../../characters/Kalos618/persona.md) 的丰满度（性格底色 ≥ 5 句 + 关系网刻画完整）
+  - 模型：Sonnet
+  - 估时：1 tick
+
+- [ ] **T5: business-paths.txt 决策（codex vs Claude 中文 review 对照）**
+  - 实验：选定 1 卷 chronicle.md，分别让 Claude 和 codex (gpt-5.5) 按 narrator-style §十打分
+  - 决策：如 codex 中文质量 ≥ Claude → 维持 business-paths 启用 / 否则 → 收窄到 `output/编年史卷/*.md` 触发
+  - 涉及：[scripts/business-paths.txt](../../scripts/business-paths.txt) + 1 次手动 codex 调用
+  - 估时：30 min
+  - 模型：Claude Opus + codex gpt-5.5
+
+- [ ] **T6: site/ 自动化更新**
+  - 验收：era-end skill 末尾自动 `python scripts/build_site_data.py`
+  - 涉及：[.claude/skills/era-end/SKILL.md](../../.claude/skills/era-end/SKILL.md) / [scripts/build_site_data.py](../../scripts/build_site_data.py)
+  - 估时：1 个 tick
+  - 模型：Haiku（脚本调度）
+
+- [ ] **T7: intervene 越权运行时检查**
+  - 验收：实现 [.claude/rules/intervention-protocol.md](../../.claude/rules/intervention-protocol.md) §默认拒绝清单 中 4 条 — 在 intervene skill 内嵌 check
+  - 模型：Sonnet
+  - 估时：1 tick
+
+### 🟡 P2 — 本月内（工程基础）
+
+- [ ] **T8: 运行 `/cto-link` 关联 ai-playbook 仓库**
+  - CLAUDE.md 加 LINK 区段，便于离线 / 跨机器场景
+- [ ] **T9: prophecies 表数据录入** — 4 角色各 1 条神谕
+- [ ] **T10: 加 `.gitattributes`** — 标准化 LF 行尾，消除 CRLF 警告
+- [ ] **T11: scripts/check_env.sh** — 验证 sqlite3 / python / codex 可用性
+
+---
+
+## 假设清单（待验证 / 已验证）
+
+- ⚠️ codex 对中文叙事的 review 质量未知 → **T5 验证中**
+- ⚠️ `business-paths.txt` 配额烧速 → **T5 决策**
+- ⚠️ 现有 narrative skills 与 cto-* commands 兼容性 → ✅ **已验证**（hooks 全套加载、SessionStart 正确触发、cto 输出风格生效）
+- ⚠️ Era 切换端到端机制 → **T1 验证中**
+- ⚠️ Narrator 风格在跨卷场景下的稳定性 → **T2 + T3 验证中**
 
 ## 红线提示
 
-参见 `docs/ai-cto/CONSTITUTION.md`：
+参见 [CONSTITUTION.md](CONSTITUTION.md)：
 - 不动 `lore/`（CANON）
 - 不写 LLM 调用 Python 代码
 - narrator/agent 不出戏
+
+## 历史记录
+
+- **2026-05-06 第一次**：接入 ai-playbook v3.6.2（commit `c41cad8` / `2834baa`）
+- **2026-05-06 第二次**：/cto-start 重跑，产出 4 件套 + 第一轮任务（commit `650cdb5` 基线）
 [2026-05-06T00:45:32+09:00] sub-agent finished
+[2026-05-06T01:06:08+09:00] sub-agent finished
+[2026-05-06T01:17:58+09:00] sub-agent finished
+[2026-05-06T01:19:21+09:00] sub-agent finished
