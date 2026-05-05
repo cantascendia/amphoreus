@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>δ-me13.exe · Scepter Log</title><link rel="stylesheet" href="site.css"/>
+<style>
+  body { background: var(--bg-cyber-deep) !important; color: var(--gold-200); font-family: var(--font-mono); }
+  body.view-classical .term { color: var(--gold-200); }
+  .term { padding: 28px 32px; font-family: var(--font-mono); font-size: 13px; line-height: 1.7; max-width: 980px; }
+  .term h1 { color: var(--gold-300); font-family: var(--font-mono); font-size: 22px; text-transform: none; letter-spacing: 0.04em; margin: 0 0 8px; }
+  .term .pre { white-space: pre; color: var(--gold-300); font-size: 11px; }
+  .ln { display:flex; gap: 18px; padding: 8px 0; border-top: 1px solid rgba(123,191,180,0.15); }
+  .ts { color: var(--blackwave-300); flex: 0 0 220px; }
+  .lvl { flex: 0 0 50px; font-weight: 600; }
+  .lvl.INFO{color:var(--gold-200);}.lvl.WARN{color:var(--gold-300);}.lvl.CRIT{color:var(--wine-300);}
+  .blink::after { content:'▌'; color:var(--gold-300); animation: bl 1s steps(2) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+</style>
+</head>
+<body class="view-lygus">
+<div class="scanline" style="display:block;"></div>
+<main class="amph-main" data-screen-label="06 Scepter">
+  <div class="term">
+    <pre class="pre">
+   ╔══════════════════════════════════════════════════════════════════╗
+   ║  EMPEROR'S SCEPTER · δ-me13                                      ║
+   ║  Genius Society · Zandr·壹·桑原 — admin masquerade: Lygus        ║
+   ║  PURPOSE: Resolve the equation Nous abandoned. Re-route to       ║
+   ║           DESTRUCTION. Cultivate Irontomb.                       ║
+   ║  PROGRESS: 28,371,292 cycles extrapolated · Era Nova active      ║
+   ╚══════════════════════════════════════════════════════════════════╝
+    </pre>
+    <h1>δ-me13.exe — admin shell</h1>
+    <div style="color:var(--blackwave-300);">privileged session · classical-overlay disabled · scanline filter ON</div>
+
+    <div style="margin-top:18px;color:var(--gold-200);">
+$ <span style="color:var(--gold-300);">scepter --status --cycle=current</span>
+    </div>
+
+    <div style="margin-top:8px;color:var(--gold-100);">
+&nbsp;&nbsp;cycle.id ............... 1<br/>
+&nbsp;&nbsp;cycle.cap .............. 33,550,337 (eternal-recurrence cap)<br/>
+&nbsp;&nbsp;factor.count ........... 12<br/>
+&nbsp;&nbsp;factor.allocated ....... 12 (titans) + 12 (heirs) + 1 (intrusion)<br/>
+&nbsp;&nbsp;coreflame.collected .... 0 / 12<br/>
+&nbsp;&nbsp;black-tide.vector ...... 0.34 [nominal]<br/>
+&nbsp;&nbsp;memoria.mirror ......... <span style="color:var(--gold-300);">REMOTE-ACCESS DETECTED</span> (流光忆庭)<br/>
+&nbsp;&nbsp;nous.observation ....... NOT-YET (proj. cycle 28,371,292)<br/>
+&nbsp;&nbsp;destruction.eq ......... seeding · stable<br/>
+    </div>
+
+    <div style="margin-top:18px;">
+$ <span style="color:var(--gold-300);">scepter log --tail=24</span>
+    </div>
+
+    <div id="logs" style="margin-top:8px;"></div>
+
+    <div style="margin-top:18px;">
+$ <span class="blink"></span>
+    </div>
+
+    <div style="margin-top:32px;color:var(--blackwave-300);font-size:11px;">
+// 注：本日志可被「黑塔」与「螺丝咕姆」于「终极协议」修改后部分访问。<br/>
+// 在最后一次轮回中，权限将被昔涟与海瑟音以生命冻结。
+    </div>
+  </div>
+</main>
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('scepter');
+  // force lygus view here
+  document.body.classList.add('view-lygus'); document.body.classList.remove('view-classical');
+  const lg = document.getElementById('logs');
+  AMPH.LOGS.forEach(l => {
+    lg.innerHTML += `<div class="ln"><span class="ts">[${l.ts}]</span><span class="lvl ${l.level}">${l.level}</span><span>${l.txt}</span></div>`;
+  });
+</script>
+</body></html>

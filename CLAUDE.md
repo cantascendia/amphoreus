@@ -93,3 +93,27 @@
 最终产物是 `eternal/chronicler_log.md` + 各 Era 的 `chronicle.md`——一部由 AI 自动撰写、跨多个轮回演化的悲剧史诗。代码与 SQLite 是手段，编年史才是目的。
 
 > *光历 4931 年，神礼观众接续了它的笔。*
+
+---
+
+## 📚 ai-playbook 集成（v3.6.2，2026-05-06 接入）
+
+本项目接入了 ai-playbook 框架，**未覆盖任何现有定制**。新增内容：
+
+- **20 个 `/cto-*` 命令**（`.claude/commands/`）— 项目卫生 / Spec-Driven / 跨模型 review 等元工具
+- **4 个 sub-agents**（`.claude/agents/`）— harness-auditor / vibe-checker / eval-runner / reliability-auditor
+- **codex-bridge skill** — 用 gpt-5.5 跨模型审视叙事一致性（每次 commit `output/ eras/ characters/` 自动触发）
+- **`docs/ai-cto/`** 项目记忆系统（CONSTITUTION 叙事映射 + STATUS）
+- **`scripts/{business,forbidden}-paths.txt`** — 路径守卫 SSOT
+
+### 与原模拟器工作流的关系
+
+- 5 个 narrative skills（`/tick` `/narrate` `/intervene` `/era-status` `/era-end`）**保持不变** — 它们是模拟器的核心 slash commands
+- 4 个 narrative rules（`agent-roleplay` `intervention-protocol` `narrator-style` `sqlite-conventions`）**保持不变**
+- 来古士工作流不受影响 — `/cto-*` 命令是元层工具，需要时才调用
+
+### 关闭跨模型 review
+
+如不希望每次 tick 触发 codex review（节省配额），编辑 `scripts/business-paths.txt`，注释掉所有路径即可。
+
+详见 `docs/ai-cto/CONSTITUTION.md`（叙事场景特殊规则）和 `docs/ai-cto/STATUS.md`。

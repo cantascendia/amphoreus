@@ -190,6 +190,14 @@ finally:
 cp eras/era_001/state.db eras/era_001/state.db.tick_${tick}.bak
 ```
 
+### 5.5 同步 site/data.js（每 tick 末必跑）
+
+```bash
+PYTHONIOENCODING=utf-8 python scripts/build_site_data.py
+```
+
+烘焙 SQLite 实时状态 + lore static → `site/data.js`。**不可省略**——否则 site/ 显示陈旧数据。build 报错时 tick 不算完成。
+
 ---
 
 ## 第 6 步 · 预言触发与火种检查

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>黄金裔档案 · Chrysos Heirs</title><link rel="stylesheet" href="site.css"/></head>
+<body><div class="scanline"></div>
+<main class="amph-main" data-screen-label="03 Heirs">
+  <header class="amph-page-header">
+    <div><div class="label">CHRYSOS HEIRS · 十二因子 + 第十三位</div><h1>黄金裔档案</h1></div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);text-align:right;">
+      <div>FACTORS · 12 / 12 ALLOCATED</div><div style="margin-top:4px;color:var(--wine-500);">+1 EXTERNAL VARIABLE</div>
+    </div>
+  </header>
+
+  <div class="amph-oracle">阿格莱雅、缇宝、那刻夏、风堇、万敌、赛飞儿、遐蝶、白厄、海瑟音、████、██、刻律德菈…… 酣睡在黄昏的记忆，请不要忘记。</div>
+
+  <div style="display:flex;gap:8px;margin:24px 0;">
+    <input id="search" placeholder="搜索 · search by name / signal / path" style="flex:1;padding:10px 14px;border:1px solid var(--hairline);background:transparent;font-family:var(--font-cjk);font-size:14px;"/>
+  </div>
+
+  <div id="grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;"></div>
+
+  <hr class="amph-hairline2"/>
+
+  <h2 style="font-size:22px;">关系图谱</h2>
+  <div class="amph-card bordered" style="padding:0;height:480px;position:relative;overflow:hidden;">
+    <span class="corner tl"></span><span class="corner br"></span>
+    <svg id="net" viewBox="0 0 800 480" style="width:100%;height:100%;"></svg>
+    <div style="position:absolute;bottom:12px;left:14px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.14em;color:var(--bronze);">BONDS · 此世共证 · CYCLE 1</div>
+  </div>
+
+  <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+</main>
+
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('heirs');
+  const grid = document.getElementById('grid');
+  function pathClass(p){
+    if(/Destruction|负世/.test(p)) return 'path-destruction';
+    if(/Erudition|理性/.test(p)) return 'path-erudition';
+    if(/Beauty|浪漫/.test(p)) return 'path-beauty';
+    if(/Hunt|纷争/.test(p)) return 'path-strife';
+    return 'bronze';
+  }
+  function render(filter=''){
+    grid.innerHTML='';
+    AMPH.HEIRS.forEach(h => {
+      const hay = (h.name+h.en+h.signal+h.path+h.flaw).toLowerCase();
+      if(filter && !hay.includes(filter.toLowerCase())) return;
+      const card = document.createElement('article');
+      card.className = 'amph-card bordered';
+      card.style.cssText = 'position:relative;'+(h.id==='trailblazer'?'border-color:var(--wine-500);background:color-mix(in srgb, var(--wine-500) 5%, var(--marble));':'');
+      card.innerHTML = `
+        <span class="corner tl"></span><span class="corner br"></span>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="amph-caption">HEIR · ${h.signal}</div>
+            <h3 style="margin:6px 0 4px;font-size:22px;">${h.name}</h3>
+            <div style="font-family:var(--font-display);font-size:11px;letter-spacing:0.14em;color:var(--fg-3);">${h.en}</div>
+          </div>
+          <div style="font-family:var(--font-display);font-size:32px;color:var(--gold);line-height:1;">${h.sigil}</div>
+        </div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="b ${pathClass(h.path)}">${h.path}</span>
+          ${h.status==='looper'?'<span class="b wine">LOOPER</span>':''}
+          ${h.status==='intrusion'?'<span class="b wine">EXTERNAL</span>':''}
+        </div>
+        <div style="margin-top:14px;font-size:13px;font-family:var(--font-cjk);color:var(--fg-2);"><b style="color:var(--bronze-700);">缺陷 · </b>${h.flaw}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+  document.getElementById('search').addEventListener('input', e=>render(e.target.value));
+  render();
+
+  // simple network — circle of heirs with bond chords
+  const svg = document.getElementById('net');
+  const cx=400, cy=240, r=180;
+  const heirs = AMPH.HEIRS.slice(0,12);
+  const pts = heirs.map((h,i)=>{
+    const a = (i/heirs.length)*Math.PI*2 - Math.PI/2;
+    return { ...h, x: cx+Math.cos(a)*r, y: cy+Math.sin(a)*r };
+  });
+  // bonds — just a few canonical
+  const bonds = [
+    ['aglaea','phainon',0.6],['aglaea','anaxa',0.5],['phainon','cyrene',0.95],
+    ['castorice','mydei',0.7],['anaxa','castorice',0.5],['hysilens','cerydra',0.85],
+    ['tribbie','aglaea',0.5],['cipher','aglaea',0.4],['hyacine','aglaea',0.6],
+    ['terravox','phainon',0.5],
+  ];
+  const pmap = Object.fromEntries(pts.map(p=>[p.id,p]));
+  bonds.forEach(([a,b,s])=>{
+    const A=pmap[a], B=pmap[b]; if(!A||!B) return;
+    const path = `<path d="M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}" fill="none" stroke="var(--gold)" stroke-width="${0.5+s*1.4}" opacity="${0.18+s*0.4}"/>`;
+    svg.insertAdjacentHTML('beforeend', path);
+  });
+  pts.forEach(p=>{
+    svg.insertAdjacentHTML('beforeend',`
+      <circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--gold)" stroke="var(--ink-700)" stroke-width="1"/>
+      <text x="${p.x}" y="${p.y - (p.y<cy?14:-18)}" text-anchor="middle"
+            font-family="var(--font-display)" font-size="11" letter-spacing="0.14em"
+            fill="var(--ink-700)" style="text-transform:uppercase;">${p.name}</text>
+    `);
+  });
+</script>
+</body></html>

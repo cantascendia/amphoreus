@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>如我所书 · As I've Written</title><link rel="stylesheet" href="site.css"/></head>
+<body><div class="scanline"></div>
+<main class="amph-main" data-screen-label="08 Codex">
+  <header class="amph-page-header">
+    <div><div class="label">AS I'VE WRITTEN · 如我所书</div><h1>翁法罗斯·英雄纪</h1></div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);">CHAPTER I OF XII</div>
+  </header>
+
+  <div style="display:grid;grid-template-columns:240px 1fr;gap:48px;margin-top:24px;">
+    <aside style="border-right:1px solid var(--hairline);padding-right:24px;">
+      <div class="amph-caption" style="margin-bottom:12px;">章目 · CHAPTERS</div>
+      <div id="chapters" style="display:flex;flex-direction:column;gap:2px;"></div>
+    </aside>
+
+    <article id="chapter">
+      <!-- 实时 canon entries 区 — 由 SQLite chronicler_entries (is_canon=1) 驱动 -->
+      <section id="liveCanon" style="margin-bottom:48px;"></section>
+
+      <!-- 静态示例章节（永远显示，作为风格参考） -->
+      <div class="amph-caption" id="chHead">CHAPTER I · OF THE LAST GOLD THREAD</div>
+      <h2 id="chTitle" style="font-size:48px;margin:6px 0 18px;">最后一根金线</h2>
+      <div class="amph-oracle">
+        那金血落向大地。那神谕在远方响起。那名字将于下一轮回中被遗忘。
+      </div>
+      <p class="amph-chronicle" id="chBody1">她在黄昏的桌边掰开了面包，金线在第七十二经上保持着张力。他没有看她，正如此前三千零四十六次回归中他未曾看她。黎明云崖的大理石饮尽了最后一缕红光，双月升起 — 一圆一凸 — 越过那些靠预言留住叶子的橄榄林。</p>
+      <p class="amph-chronicle">听啊，黄昏的居民们：今夜黑潮涨起一指之高；墨涅塔的织机未曾松懈；那刻夏以他执拗的精确，向虚空提出了第七个问题。他今夜不会得到答案。在过往每一次轮回的每一个夜晚，他都未曾得到答案。<em>但他仍会再问。</em></p>
+      <hr class="amph-hairline2"/>
+      <h3 style="font-size:22px;">II · 云石浴池</h3>
+      <p class="amph-chronicle">蒸汽与寂静之中，他们谈起容器 — 那承载世界、亦为世界的双耳瓶；雅努萨波利斯的千门，皆只向内开启；那金球，灼伤所有承担过多者。阿格莱雅触碰水面，水面记住了她的触碰。</p>
+      <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+    </article>
+  </div>
+</main>
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('codex');
+
+  // ----- 实时 canon entries（来自 SQLite chronicler_entries WHERE is_canon=1）
+  const liveBox = document.getElementById('liveCanon');
+  const canon = (window.AMPH && AMPH.CANON_ENTRIES) || [];
+  if (canon.length === 0) {
+    liveBox.innerHTML = `
+      <div class="amph-caption" style="margin-bottom:8px;">如我所书 · 当前轮回 · LIVE</div>
+      <div class="amph-card" style="padding:24px;border-top:1px solid var(--hairline);">
+        <p class="amph-lead" style="margin:0;color:var(--fg-3);font-style:italic;">
+          双耳壶仍空。神礼观众尚未在此卷写下一笔。
+        </p>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:10px;letter-spacing:0.14em;">
+          0 entries · use /intervene inscribe to commit
+        </div>
+      </div>`;
+  } else {
+    liveBox.innerHTML = `
+      <div class="amph-caption" style="margin-bottom:12px;">
+        如我所书 · 当前轮回 · ${canon.length} 笔 · LIVE
+      </div>
+      ${canon.map(e => `
+        <div class="amph-card" style="padding:24px 28px;margin-bottom:18px;border-top:2px solid var(--gold);position:relative;">
+          ${e.is_user_intervention ? '<span class="b gold" style="position:absolute;top:14px;right:18px;">来古士介入</span>' : ''}
+          <div style="display:flex;gap:18px;align-items:baseline;margin-bottom:10px;">
+            <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--bronze);">TICK ${String(e.tick).padStart(3,'0')}</span>
+            <span style="font-family:var(--font-display);font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-700);">${e.speaker}</span>
+          </div>
+          <p class="amph-chronicle" style="margin:0;">${e.content}</p>
+        </div>
+      `).join('')}
+      <hr class="amph-hairline2"/>`;
+  }
+
+  const chapters = [
+    {n:'I',cn:'最后一根金线',en:'Of the Last Gold Thread',active:true},
+    {n:'II',cn:'寂静的悬锋',en:'The Silent Edge'},
+    {n:'III',cn:'七贤人的争辩',en:'Of the Seven Sages'},
+    {n:'IV',cn:'千门之夜',en:'Night of a Thousand Doors'},
+    {n:'V',cn:'亡灵之河',en:'River of Souls'},
+    {n:'VI',cn:'唤醒卡厄斯兰那',en:'The Wakening at Aedes Elysiae'},
+    {n:'VII',cn:'金血落向大地',en:'Whence the Wave First Rose'},
+    {n:'VIII',cn:'落日不再升起',en:'For the Sun is Set to Die'},
+  ];
+  const ch = document.getElementById('chapters');
+  chapters.forEach(c=>{
+    ch.innerHTML += `<a href="#" style="padding:10px 12px;background-image:none;border-left:2px solid ${c.active?'var(--gold)':'transparent'};background:${c.active?'color-mix(in srgb, var(--gold) 12%, transparent)':'transparent'};color:var(--ink-700);text-decoration:none;display:block;">
+      <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--bronze);">CHAPTER ${c.n}</div>
+      <div style="font-family:var(--font-cjk);font-size:14px;margin-top:2px;">${c.cn}</div>
+      <div style="font-family:var(--font-display);font-size:10px;letter-spacing:0.14em;color:var(--fg-3);margin-top:2px;text-transform:uppercase;">${c.en}</div>
+    </a>`;
+  });
+</script>
+</body></html>

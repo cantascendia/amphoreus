@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>编年史 · Chronicle</title><link rel="stylesheet" href="site.css"/></head>
+<body><div class="scanline"></div>
+<main class="amph-main" data-screen-label="02 Chronicle">
+  <header class="amph-page-header">
+    <div><div class="label">FIVE ERAS · 五个世代</div><h1>编年史</h1></div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);text-align:right;">
+      <div>33,550,337 RECURRENCES PROJECTED</div>
+      <div style="margin-top:4px;color:var(--gold-700);">CURRENT TICK · 0001</div>
+    </div>
+  </header>
+
+  <div class="amph-oracle">从启蒙世，至幻灭世，时间被剪成五段。每段都注定燃尽。每段都已在 δ-me13 中被反复推演，二千八百三十七万一千二百九十二次。</div>
+
+  <!-- Era timeline scrubber -->
+  <section style="margin-top:32px;">
+    <div style="display:flex;align-items:center;gap:18px;">
+      <span class="amph-caption">SCRUB ERA</span>
+      <input type="range" id="eraSlider" min="0" max="4" step="1" value="0" style="flex:1;accent-color:var(--gold);"/>
+      <span id="eraPos" style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);">1 / 5</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px;">
+      <div class="era-pin" data-i="0"><div class="cn">启蒙世</div><div class="en">AWAKENING</div></div>
+      <div class="era-pin" data-i="1"><div class="cn">造物世</div><div class="en">MAKING</div></div>
+      <div class="era-pin" data-i="2"><div class="cn">黄金世</div><div class="en">GOLDEN</div></div>
+      <div class="era-pin" data-i="3"><div class="cn">纷争世</div><div class="en">STRIFE</div></div>
+      <div class="era-pin" data-i="4"><div class="cn">幻灭世</div><div class="en">FADING</div></div>
+    </div>
+  </section>
+
+  <article id="eraDetail" class="amph-card bordered" style="margin-top:32px;padding:32px;">
+    <span class="corner tl"></span><span class="corner br"></span>
+  </article>
+
+  <hr class="amph-hairline2"/>
+
+  <!-- 当前轮回 canon entries（来自 SQLite chronicler_entries WHERE is_canon=1） -->
+  <section style="margin-bottom:32px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:22px;">本轮回 · 已镌刻于双耳壶</h2>
+      <span id="canonCount" style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);"></span>
+    </div>
+    <div id="canonFeed"></div>
+  </section>
+
+  <hr class="amph-hairline2"/>
+
+  <h2 style="font-size:22px;">永劫回归计数器</h2>
+  <p style="font-family:var(--font-cjk);max-width:700px;">永劫回归是昔涟与白厄的约。当十二火种被收拢，再创世便开启；当再创世失败，时间将被回退至「哀丽秘榭」。计数已铭刻于权杖之中。</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:18px;">
+    <div class="amph-card"><div class="amph-stat"><span class="lbl">Pre-Eternal Cycles</span><span class="num">28,371,292</span></div><div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:6px;">由权杖自动推演</div></div>
+    <div class="amph-card"><div class="amph-stat"><span class="lbl">Eternal Recurrences</span><span class="num">5,179,044</span></div><div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:6px;">由白厄背负</div></div>
+    <div class="amph-card"><div class="amph-stat"><span class="lbl">Current Tick</span><span class="num" style="color:var(--gold-700);">000001</span></div><div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:6px;">FIRST CYCLE OF EXPERIMENT</div></div>
+  </div>
+
+  <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+</main>
+
+<style>
+  .era-pin { padding:10px;border:1px solid var(--hairline-soft);text-align:center;cursor:pointer;transition:all 200ms var(--ease); }
+  .era-pin .cn { font-family:var(--font-display);font-size:13px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-700); }
+  .era-pin .en { font-family:var(--font-mono);font-size:9px;letter-spacing:0.18em;color:var(--bronze);margin-top:4px; }
+  .era-pin.is-on { background:color-mix(in srgb, var(--gold) 18%, transparent);border-color:var(--gold);border-top-width:2px; }
+</style>
+
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('chronicle');
+  const slider = document.getElementById('eraSlider');
+  const detail = document.getElementById('eraDetail');
+  const pos = document.getElementById('eraPos');
+  const pins = document.querySelectorAll('.era-pin');
+  function renderEra(i){
+    const e = AMPH.ERAS[i];
+    pos.textContent = `${i+1} / 5`;
+    pins.forEach((p,j)=>p.classList.toggle('is-on', j===i));
+    detail.innerHTML = `
+      <span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-caption">ERA ${String(i+1).padStart(2,'0')} · ${e.en.toUpperCase()}</div>
+      <h2 style="font-size:44px;margin:8px 0 10px;">${e.name}</h2>
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--bronze);letter-spacing:0.14em;">${e.span}</div>
+      <p class="amph-lead" style="margin-top:20px;">${e.summary}</p>
+      <div style="margin-top:18px;">
+        ${e.events.map(ev=>`<div style="display:grid;grid-template-columns:80px 1fr;gap:18px;padding:12px 0;border-top:1px solid var(--hairline-soft);">
+          <div style="font-family:var(--font-display);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--bronze-500);">${ev.tag}</div>
+          <div style="font-family:var(--font-cjk);font-size:14px;color:var(--ink-700);">${ev.text}</div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-top:20px;display:flex;gap:14px;align-items:center;">
+        <span class="amph-caption">POLLUTION</span>
+        <div class="amph-bar tide" style="flex:1;max-width:300px;"><span style="width:${e.pollution*100}%"></span></div>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);">${(e.pollution*100).toFixed(0)}%</span>
+        <span class="b ${e.sealed?'bronze':'wine'}" style="margin-left:auto;">${e.sealed?'sealed':'active'}</span>
+      </div>`;
+  }
+  slider.addEventListener('input', e=>renderEra(+e.target.value));
+  pins.forEach((p,j)=>p.addEventListener('click',()=>{slider.value=j;renderEra(j);}));
+  renderEra(4); slider.value = 4;
+
+  // ----- canon entries 实时 feed
+  const feed = document.getElementById('canonFeed');
+  const count = document.getElementById('canonCount');
+  const canon = (window.AMPH && AMPH.CANON_ENTRIES) || [];
+  count.textContent = `${canon.length} ENTRIES · LIVE FROM δ-me13`;
+  if (canon.length === 0) {
+    feed.innerHTML = `
+      <div class="amph-card" style="padding:20px 24px;border-top:1px solid var(--hairline-soft);">
+        <p class="amph-lead" style="margin:0;color:var(--fg-3);font-style:italic;font-size:16px;">
+          双耳壶尚空。本轮回中，神礼观众尚未将任何一笔升格为 canon。
+        </p>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--bronze);margin-top:8px;letter-spacing:0.14em;">
+          run /intervene inscribe to commit a canonical entry
+        </div>
+      </div>`;
+  } else {
+    feed.innerHTML = canon.map(e => `
+      <div class="amph-card" style="padding:18px 22px;margin-bottom:12px;border-top:2px solid var(--gold);position:relative;">
+        ${e.is_user_intervention ? '<span class="b gold" style="position:absolute;top:12px;right:16px;font-size:9px;">来古士介入</span>' : ''}
+        <div style="display:flex;gap:14px;align-items:baseline;margin-bottom:6px;">
+          <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;color:var(--bronze);">TICK ${String(e.tick).padStart(3,'0')}</span>
+          <span style="font-family:var(--font-display);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-700);">${e.speaker}</span>
+        </div>
+        <p style="margin:0;font-family:var(--font-cjk);font-size:14px;line-height:1.7;color:var(--ink-700);">${e.content}</p>
+      </div>
+    `).join('');
+  }
+</script>
+</body></html>

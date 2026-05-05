@@ -135,6 +135,23 @@ CREATE TABLE IF NOT EXISTS prophecies (
     counter_party      TEXT REFERENCES souls(signal_id)   -- 谁是"应验者"
 );
 
+-- 城邦状态（每 Era 一份；坐标 / motto 跨 Era 不变，pollution / status 随 tick 变化）
+CREATE TABLE IF NOT EXISTS city_state (
+    era_id     INTEGER NOT NULL,
+    city_id    TEXT NOT NULL,                 -- 'okhema', 'kremnos', 'styxia', ...
+    name       TEXT NOT NULL,                 -- '奥赫玛' 中文名
+    en         TEXT NOT NULL,                 -- 'Okhema' 英文名
+    titan      TEXT,                          -- 所奉泰坦 id（'mnestia' 等）
+    motto      TEXT,                          -- '云石与沐浴之圣城'
+    pollution  REAL NOT NULL DEFAULT 0.0,     -- 0.0 ~ 1.0
+    status     TEXT NOT NULL DEFAULT 'shining'
+                    CHECK (status IN ('shining','opening','mobile','crisis','stable',
+                                      'sanctum','wandering','external','overrun','silent')),
+    map_x      REAL NOT NULL DEFAULT 0.5,     -- 0..1 归一化坐标（site 地图渲染用）
+    map_y      REAL NOT NULL DEFAULT 0.5,
+    PRIMARY KEY (era_id, city_id)
+);
+
 -- 索引（查询热点）
 CREATE INDEX IF NOT EXISTS idx_incarnations_era ON incarnations(era_id);
 CREATE INDEX IF NOT EXISTS idx_incarnations_signal ON incarnations(signal_id);
@@ -144,7 +161,37 @@ CREATE INDEX IF NOT EXISTS idx_relationships_from ON relationships(era_id, from_
 CREATE INDEX IF NOT EXISTS idx_relationships_to ON relationships(era_id, to_id);
 CREATE INDEX IF NOT EXISTS idx_prophecies_holder ON prophecies(holder, era_id);
 CREATE INDEX IF NOT EXISTS idx_coreflame_transfers_era ON coreflame_transfers(era_id, tick);
+CREATE INDEX IF NOT EXISTS idx_city_state_era ON city_state(era_id);
 """
+
+
+# 7 个城邦的 lore-static 基底（坐标 / motto / 所奉泰坦）。每次 init 都会幂等播种到 era_id=1。
+CITIES_SEED = [
+    # (city_id, name_cn, en, titan_id, motto, default_pollution, status, x, y)
+    ("okhema",        "奥赫玛",       "Okhema",          "mnestia",   "云石与沐浴之圣城",   0.18, "shining",   0.42, 0.46),
+    ("janusopolis",   "雅努萨波利斯", "Janusopolis",     "janusa",    "千门之城 / 神谕之城", 0.22, "opening",   0.66, 0.32),
+    ("kremnos",       "悬锋城",       "Castrum Kremnos", "nikador",   "移动的战争堡垒",     0.55, "mobile",    0.18, 0.30),
+    ("styxia",        "斯缇科西亚",   "Styxia",          "thanatos",  "亡灵之河的渡口",     0.71, "crisis",    0.74, 0.66),
+    ("tree-court",    "神悟树庭",     "Twilight Court",  "cerces",    "理性之巨树 / 七贤人", 0.34, "stable",    0.30, 0.68),
+    ("aedes-elysiae", "哀丽秘榭",     "Aedes Elysiae",   "demiurge",  "记忆构筑之故乡",     0.05, "sanctum",   0.50, 0.18),
+    ("dawncliff",     "黎明云崖",     "Dawncloud Cliff", "aigle",     "日光最初降临之处",   0.12, "shining",   0.86, 0.50),
+]
+
+
+def seed_cities(con: sqlite3.Connection, era_id: int = 1) -> int:
+    """幂等播种 city_state（INSERT OR IGNORE — 已存在则保留 tick 累积的 pollution）"""
+    cur = con.cursor()
+    inserted = 0
+    for c in CITIES_SEED:
+        cur.execute(
+            """INSERT OR IGNORE INTO city_state
+               (era_id, city_id, name, en, titan, motto, pollution, status, map_x, map_y)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);""",
+            (era_id, *c),
+        )
+        inserted += cur.rowcount
+    con.commit()
+    return inserted
 
 
 def init_db(target_path: str, reset: bool) -> None:
@@ -163,6 +210,14 @@ def init_db(target_path: str, reset: bool) -> None:
         con.execute("PRAGMA foreign_keys = ON;")
         con.executescript(SCHEMA_SQL)
         con.commit()
+        # 幂等播种 city_state — era_id 从路径推导，eras/era_NNN/state.db
+        try:
+            era_id = int(target.parent.name.split("_")[-1])
+        except (ValueError, IndexError):
+            era_id = 1
+        n_cities = seed_cities(con, era_id=era_id)
+        if n_cities:
+            print(f"[seed] 向 era_id={era_id} 播种 {n_cities} 个城邦（city_state）")
     finally:
         con.close()
 
