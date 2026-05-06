@@ -1,0 +1,52 @@
+# Amphoreus 项目 — git 行尾 / 二进制 / 语言归类规则
+# 解决 Windows 跨平台 CRLF/LF 警告
+
+# 默认所有文本文件用 LF 行尾
+* text=auto eol=lf
+
+# 显式 LF（脚本 / Python / shell / 配置）
+*.py    text eol=lf
+*.sh    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.jsonl text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.txt   text eol=lf
+*.css   text eol=lf
+*.js    text eol=lf
+*.html  text eol=lf
+*.sql   text eol=lf
+
+# 显式 CRLF（Windows-only 脚本）
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+
+# 二进制（不参与 diff）
+*.db    binary
+*.bak   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.tar   binary
+*.gz    binary
+
+# 中文文件名 / 内容（叙事产物）— 显式标 text 避免 git 误判为 binary
+output/编年史卷/* text eol=lf
+eras/era_*/daily_log/* text eol=lf
+eras/era_*/doomsday.md text eol=lf
+eternal/* text eol=lf
+lore/* text eol=lf
+characters/*/persona.md text eol=lf
+characters/*/memory_*.jsonl text eol=lf
+
+# 语言提示（GitHub 渲染 / 统计）
+*.md linguist-language=Markdown
+output/编年史卷/*.md linguist-documentation
+lore/* linguist-documentation
+docs/* linguist-documentation
