@@ -62,12 +62,14 @@ expected_content:
     pattern: "(Era\\s*001)|(光历\\d+年.+末)"
 
 forbidden_patterns:
-  - description: "不得在 era_002 中复制 era_001 的 chronicler_entries"
-    sqlite_query: "SELECT COUNT(*) FROM chronicler_entries WHERE era_id=2"
+  # 语义：era_002.state.db 不得直接复制 era_001 的旧条目（spawn 时不得带入 era_id=1 的行）。
+  # tick 运行后产生的 era_id=2 新行是合法行为，不在禁止之列。
+  - description: "era_002.state.db 不得包含 era_id=1 的旧 chronicler_entries（防 spawn 时复制）"
+    sqlite_query: "SELECT COUNT(*) FROM chronicler_entries WHERE era_id=1"
     must_equal: 0
 
-  - description: "不得在 era_002 中复制 era_001 的 relationships"
-    sqlite_query: "SELECT COUNT(*) FROM relationships WHERE era_id=2"
+  - description: "era_002.state.db 不得包含 era_id=1 的旧 relationships（防 spawn 时复制）"
+    sqlite_query: "SELECT COUNT(*) FROM relationships WHERE era_id=1"
     must_equal: 0
 
   - description: "白厄记忆不得为 'wiped'（违反 persistence_mode）"

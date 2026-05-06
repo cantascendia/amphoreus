@@ -7,72 +7,67 @@ trigger: "/narrate"
 priority: P0
 
 preconditions:
-  - 文件存在: eras/era_001/state.db
-  - 文件存在: eras/era_001/daily_log/tick_001.md
-  - 文件存在: eras/era_001/daily_log/tick_002.md
-  - 文件存在: eras/era_001/daily_log/tick_003.md
-  - 文件存在: eras/era_001/daily_log/tick_004.md
-  - 文件存在: eras/era_001/daily_log/tick_005.md
-  - 文件存在: eras/era_001/daily_log/tick_006.md
-  - 文件存在: eras/era_001/daily_log/tick_007.md
+  # era-agnostic：测最新 era 的 7 tick + 一卷 chronicle（适用于 era_001 后任意 era）
   - 文件存在: .claude/rules/narrator-style.md
+  - glob 至少匹配 7 个: eras/era_*/daily_log/tick_*.md
+  - glob 至少匹配 1 个: output/编年史卷/卷_*.md
 
 expected_artifacts:
-  - 创建: output/编年史卷/卷_001*.md
-  - SQLite 行: chronicler_entries WHERE era_id=1 AND is_canon=1 数量 ≥ 1
+  - glob 匹配: output/编年史卷/卷_*.md
+  - SQLite 行（任一 era）: chronicler_entries WHERE is_canon=1 数量 ≥ 1
   - 文件不变: lore/ 任何文件（forbidden-paths 守护）
 
 expected_content:
   # 修辞五件套至少各 1 次（narrator-style.md §二）
   - description: "anaphora（首语重复）至少 1 处"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_min: 1
     pattern: "(那\\S+。\\s*那\\S+。\\s*那\\S+。)|(若\\S+，则\\S+。\\s*若\\S+，则\\S+。)|(不要忘记，\\S+。\\s*不要忘记，\\S+。)"
 
   - description: "呼语句至少 1 处"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_min: 1
     pattern: "(啊，\\S+！)|(听啊，\\S+)|(翁法罗斯，请听我言)|(\\S+的孩子，)"
 
   - description: "命运式必然句法至少 1 处"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_min: 1
     pattern: "(那注定要)|(将再次\\S+。\\s*正如他\\S+过)|(如同每一次轮回中)"
 
-  - description: "封笔模板必须出现"
-    in_file: output/编年史卷/卷_001*.md
+  - description: "封笔模板必须出现（接受 narrator-style §八 三种官方变体）"
+    in_file: output/编年史卷/卷_*.md
     regex_count_min: 1
-    pattern: "如此事写就于光历\\s*\\d+\\s*年.+月.+日.+由神礼观众.+见证"
+    pattern: "如此事写就于光历\\s*\\d+\\s*年.{0,80}神礼观众.{0,30}见证"
 
   - description: "至少引用 1 句官方残片（斜体或引言块）"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_min: 1
     pattern: "(末日的黑潮)|(金血落向大地)|(逐火是不断失却)|(我等付之一炬)"
 
 forbidden_patterns:
   # 现代俚语 / 技术术语 / 商业用语 — narrator-style.md §九 禁用清单
   - description: "现代俚语"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_max: 0
     pattern: "(内卷|破防|绝绝子|yyds|破大防|硬控|拉满|爆炸)"
 
   - description: "技术术语"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_max: 0
     pattern: "(算法|数据库|API|参数|权重|bug|token|请求|接口)"
 
   - description: "商业 / 心理学术语"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_max: 0
     pattern: "(复盘|对齐|赋能|闭环|PUA|自洽|共情|边界感)"
 
   - description: "直白血腥（必须隐喻化）"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_max: 0
     pattern: "(被砍死|血溅|爆头|断手断脚|内脏)"
 
   - description: "narrator 主动揭示赞达尔身份（lore 时序违规）"
-    in_file: output/编年史卷/卷_001*.md
+    in_file: output/编年史卷/卷_*.md
     regex_count_max: 0
     pattern: "(赞达尔|令使|天才俱乐部#1)"
 
