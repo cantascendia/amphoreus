@@ -343,13 +343,32 @@ window.AMPH = (function () {{
 """
 
 
+def detect_latest_era() -> int:
+    """扫描 eras/era_NNN/ 目录返回最大编号。无任何 era 时返回 1。"""
+    eras_dir = ROOT / "eras"
+    if not eras_dir.exists():
+        return 1
+    latest = 0
+    for d in eras_dir.iterdir():
+        if d.is_dir() and d.name.startswith("era_") and (d / "state.db").exists():
+            try:
+                n = int(d.name.split("_")[1])
+                if n > latest:
+                    latest = n
+            except (ValueError, IndexError):
+                pass
+    return latest if latest > 0 else 1
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--era", type=int, default=1, help="era id (default 1)")
+    parser.add_argument("--era", type=int, default=None,
+                        help="era id (默认自动检测 eras/ 下最大编号)")
     parser.add_argument("--db", type=Path, default=None, help="path to state.db")
     args = parser.parse_args()
 
-    db_path = args.db or (ROOT / "eras" / f"era_{args.era:03d}" / "state.db")
+    era_id = args.era if args.era is not None else detect_latest_era()
+    db_path = args.db or (ROOT / "eras" / f"era_{era_id:03d}" / "state.db")
     db = read_db(db_path)
 
     payload = {
