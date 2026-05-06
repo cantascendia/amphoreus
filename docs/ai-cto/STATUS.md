@@ -66,6 +66,20 @@
 **Harness 健康度**：7/8 = 87.5%（仅 Eval 维度未达标）。
 **最大短板**：⑤ 测试维度 3/10（零 eval / 零 golden trajectory）— 触发铁律 #12 红线。
 
+### 1:1 复刻验证（2026-05-06 第三波）
+
+| 文件 | 用途 | 行数 |
+|---|---|---|
+| [LORE-COVERAGE-REPORT.md](LORE-COVERAGE-REPORT.md) | 4 wave 外部交叉验证（BWIKI/Fandom/萌娘/百度）+ 覆盖矩阵 + 9 段 canonical 原文 | ~510 |
+| [CORRECTIONS-PROPOSAL.md](CORRECTIONS-PROPOSAL.md) | 22 项 P1/P2 修正提案（按"修哪文件 / 走哪流程"分组）| ~310 |
+
+**lore 一致度**：🟢 **97.5%**（4 agent 加权：泰坦 99.2% / 黄金裔 95.2% / 城邦机制 98% / 时间线章节 97%）
+**P0 错误**：🟢 **0**（无原则性 canonical 冲突）
+**P1 缺漏**：🟠 **22 条**（多为"前世名 / 罗马化标准 / 状态分类表"等记录补充，不阻塞 narrator 当下扮演）
+**关键数学验证**：✅ 33,550,336 = 2¹² × (2¹³-1) 第 5 完美数 / 历法 336 日/年 / 1061 年/轮回
+**3.4 章节**：🟢 项目无（**官方真无 3.4**，正确判断非漏列）
+**新发现**：souls 表已加 PhiLia093（seed 档昔涟 / 德谬歌）— 三档分布完整 1/1/3
+
 ---
 
 ## 第一轮任务清单（按优先级）
@@ -132,8 +146,9 @@
 - ⚠️ codex 对中文叙事的 review 质量未知 → **T5 验证中**
 - ⚠️ `business-paths.txt` 配额烧速 → **T5 决策**
 - ⚠️ 现有 narrative skills 与 cto-* commands 兼容性 → ✅ **已验证**（hooks 全套加载、SessionStart 正确触发、cto 输出风格生效）
-- ⚠️ Era 切换端到端机制 → **T1 验证中**
-- ⚠️ Narrator 风格在跨卷场景下的稳定性 → **T2 + T3 验证中**
+- ⚠️ Era 切换端到端机制 → ✅ **已验证**（T1 完成，002 = 11/11 PASS，commit 44f89e2）
+- ⚠️ Narrator 风格在跨卷场景下的稳定性 → **T3 验证中**（已写卷_001，T3 跑 era_002 7 tick 后 eval-001 解锁）
+- ⚠️ Lore 与官方 canonical 一致性 → ✅ **已验证 97.5%**（LORE-COVERAGE-REPORT.md，P0=0）
 
 ## 红线提示
 
@@ -146,7 +161,14 @@
 
 - **2026-05-06 第一次**：接入 ai-playbook v3.6.2（commit `c41cad8` / `2834baa`）
 - **2026-05-06 第二次**：/cto-start 重跑，产出 4 件套 + 第一轮任务（commit `650cdb5` 基线）
+- **2026-05-06 第三次**：T1 + T2 双里程碑（commit `44f89e2`）— Era 001 黑潮覆顶 / Era 002 黎明 / eval-002 11/11 PASS / 加 PhiLia093 seed soul / amphoreus CANON hook
+- **2026-05-06 第四次**：1:1 复刻验证（待 commit）— LORE-COVERAGE-REPORT.md 97.5% 一致 / 22 项 P1 / P0=0 / 推进决策 = 直接进 T3
 [2026-05-06T00:45:32+09:00] sub-agent finished
 [2026-05-06T01:06:08+09:00] sub-agent finished
 [2026-05-06T01:17:58+09:00] sub-agent finished
 [2026-05-06T01:19:21+09:00] sub-agent finished
+[2026-05-06T01:32:36+09:00] sub-agent finished
+[2026-05-06T20:55:45+09:00] sub-agent finished
+[2026-05-06T20:56:26+09:00] sub-agent finished
+[2026-05-06T20:56:46+09:00] sub-agent finished
+[2026-05-06T20:57:12+09:00] sub-agent finished
