@@ -117,3 +117,39 @@
 如不希望每次 tick 触发 codex review（节省配额），编辑 `scripts/business-paths.txt`，注释掉所有路径即可。
 
 详见 `docs/ai-cto/CONSTITUTION.md`（叙事场景特殊规则）和 `docs/ai-cto/STATUS.md`。
+
+---
+
+<!-- AI-PLAYBOOK-LINK:START — 由 /cto-link 自动维护，勿手改 -->
+<!-- 本机已发现路径：C:/projects/ai-playbook/playbook/handbook.md -->
+<!-- 检测时间：2026-05-11 22:20 | 平台：Windows | 主机：DESKTOP-Q7F0RIN -->
+<!-- AI-PLAYBOOK-LINK:END -->
+
+## 📖 完整手册（fallback 模式）
+
+本项目使用 ai-playbook 仓库作为完整手册源，未在本仓库内复制全文。
+
+| 资源 | 路径 |
+|---|---|
+| **handbook** | `C:/projects/ai-playbook/playbook/handbook.md`（§1-§48 全部 ~3986 行） |
+| **模板** | `C:/projects/ai-playbook/templates/CLAUDE.md` |
+| **签名校验** | handbook.md 首行须含 `# CTO-PLAYBOOK` ✅ |
+
+### 关键章节速查
+
+| § | 主题 | 项目映射 |
+|---|---|---|
+| §1.2 / §5 / §14 | 模型路由（Opus/Sonnet/Haiku）| narrator→Opus / agent decision→Sonnet / DB ops→Haiku |
+| §2 / §8 / §10 | 第零轮启动 | docs/ai-cto/VISION.md / TECH-VISION.md / AUDIT |
+| §17 | 仓库内记忆持久化 | docs/ai-cto/ |
+| §29.8 | 跨机器路径自适应 | 本 LINK 区段 + .claude/settings.local.json |
+| §33 | Vibe Coding 红线 | scripts/forbidden-paths.txt + UserPromptSubmit hook |
+| §34 | Harness 八条原则 | .claude/agents/harness-auditor.md |
+| §35 | EDD（铁律 #12 无 eval 不进 main）| evals/golden-trajectories/ |
+| §43 | ARE 可靠性 | TECH-VISION.md §SLO 草案 |
+| §48 | 跨模型 review | .claude/skills/codex-bridge + Stop hook |
+
+### 跨机器协作
+
+换机器 / 路径变化时，运行 `/cto-link` 自动重新探测。
+路径缓存写在 `.claude/settings.local.json`（gitignored，每台机器独立）。

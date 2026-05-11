@@ -7,5 +7,8 @@
       "Bash(git add *)",
       "Bash(git commit -m ' *)"
     ]
+  },
+  "env": {
+    "AI_PLAYBOOK_PATH": "C:/projects/ai-playbook"
   }
 }
