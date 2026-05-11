@@ -181,3 +181,6 @@
 [2026-05-11T22:21:57+09:00] sub-agent finished
 [2026-05-11T22:25:49+09:00] sub-agent finished
 [2026-05-11T22:25:49+09:00] sub-agent finished
+[2026-05-11T22:48:33+09:00] sub-agent finished
+[2026-05-11T22:52:15+09:00] sub-agent finished
+[2026-05-11T22:52:24+09:00] sub-agent finished

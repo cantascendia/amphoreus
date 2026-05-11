@@ -6,14 +6,14 @@ allowed-tools: Read, Write, Edit, Bash
 
 # /narrate · 写一卷编年史
 
-> 严格依照 `.Codex/rules/narrator-style.md`。本 SKILL.md 是流程入口。
+> 严格依照 `.claude/rules/narrator-style.md`。本 SKILL.md 是流程入口。
 
 ---
 
 ## 第 1 步 · 沉入风格
 
 **必读**（每次 /narrate 都要重读，不许跳）：
-1. `.Codex/rules/narrator-style.md` 全文——尤其 §六（残片库）、§九（禁用清单）、§十（自我检查清单）
+1. `.claude/rules/narrator-style.md` 全文——尤其 §六（残片库）、§九（禁用清单）、§十（自我检查清单）
 2. `lore/美学风格指南.md`——意象库 + 命名习惯
 3. `lore/世界基底.md` §五（不让 narrator 越级揭示真相）
 
@@ -196,7 +196,7 @@ finally:
 > *光历 X+50 年（推算的下一 Era 起手），愿金线再织于双耳壶之内。*
 ```
 
-详见 `.Codex/skills/era-end/SKILL.md`。
+详见 `.claude/skills/era-end/SKILL.md`。
 
 ---
 

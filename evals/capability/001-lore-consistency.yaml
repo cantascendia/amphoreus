@@ -1,0 +1,138 @@
+id: 001-lore-consistency
+description: |
+  Capability eval：验证白厄类循环者（NeiKos496）的跨 Era 记忆引用机制 +
+  5 角色三档分布是否符合 LORE-COVERAGE-REPORT.md（⭐⭐⭐⭐+ persona 标准）+
+  双层循环机制（lore/双层循环机制.md）。
+  本 eval 是 era_002 spawn 后的"lore 自我体检"——保护核心机制不被静默漂移。
+  与 golden-trajectories/002-era-transition-memory-tier.yaml 配套：
+    - 002-trajectory 验证 era-end skill 行为（动作正确性）
+    - 001-capability 验证 lore 层状态语义（结果正确性）
+trigger: "manual | 在 /era-end 之后或 lore/ 改动时跑"
+priority: P0
+
+preconditions:
+  - 文件存在: eras/era_002/state.db
+  - 文件存在: eternal/循环者记忆.jsonl
+  - 文件存在: docs/ai-cto/LORE-COVERAGE-REPORT.md
+  - SQLite 状态: souls 表至少 5 行（HapLotes405 / Kalos618 / NeiKos496 / PhiLia093 / SkeMma720）
+
+# 三档分布断言（lore/双层循环机制.md §三档记忆 + LORE-COVERAGE §96-103）
+expected_content:
+  - description: "NeiKos496（白厄/卡厄斯兰那）persistence_mode='full' — 唯一完整跨 Era 循环者"
+    sqlite_query: "SELECT persistence_mode FROM souls WHERE signal_id='NeiKos496'"
+    must_equal: "full"
+    rationale: "LORE-COVERAGE §96 '完美容器→焚火之人'⭐⭐⭐⭐；design_v2.md §3.3 '完整记得 33,550,336 次永劫'"
+
+  - description: "PhiLia093（昔涟/德谬歌）persistence_mode='seed' — 反向流逝/记忆从终点流回起点"
+    sqlite_query: "SELECT persistence_mode FROM souls WHERE signal_id='PhiLia093'"
+    must_equal: "seed"
+    rationale: "LORE-COVERAGE §103 '反向流逝'⭐⭐⭐⭐；design_v2.md §3.3 '记忆从德谬歌反向流回时间起点'"
+
+  - description: "Kalos618（阿格莱雅）persistence_mode='wiped'"
+    sqlite_query: "SELECT persistence_mode FROM souls WHERE signal_id='Kalos618'"
+    must_equal: "wiped"
+
+  - description: "SkeMma720（那刻夏）persistence_mode='wiped'"
+    sqlite_query: "SELECT persistence_mode FROM souls WHERE signal_id='SkeMma720'"
+    must_equal: "wiped"
+
+  - description: "HapLotes405（缇宝）persistence_mode='wiped'"
+    sqlite_query: "SELECT persistence_mode FROM souls WHERE signal_id='HapLotes405'"
+    must_equal: "wiped"
+
+  - description: "三档分布计数：full=1 / seed=1 / wiped≥3"
+    sqlite_query: "SELECT persistence_mode, COUNT(*) FROM souls GROUP BY persistence_mode ORDER BY persistence_mode"
+    must_match: "rows include ('full',1) AND ('seed',1) AND ('wiped',n) where n>=3"
+
+  - description: "NeiKos496 在 era_002 的 memory_carryover 必须以 'full' 开头（mode 锚点）"
+    sqlite_query: |
+      SELECT i.memory_carryover FROM incarnations i
+      JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='NeiKos496'
+    must_match: "starts with 'full' (case-sensitive) OR equals literal 'full'"
+    rationale: "era-end SKILL.md 5c 设定 carry='full | 引用 eternal/循环者记忆.jsonl ...'"
+
+  - description: "PhiLia093 在 era_002 的 memory_carryover 必须是 1-2 句压缩残响（seed 档），不得为 'full' 或 'wiped'"
+    sqlite_query: |
+      SELECT i.memory_carryover FROM incarnations i
+      JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='PhiLia093'
+    must_match: "NOT in ['full','wiped'] AND length >= 8 AND length <= 280"
+    rationale: "lore/双层循环机制.md 三档记忆 §seed：刻法勒/昔涟类→1-2 句压缩残响，本人无法解释"
+
+  - description: "eternal/循环者记忆.jsonl 至少 1 行 era_id=1 + signal_id='NeiKos496'"
+    in_file: eternal/循环者记忆.jsonl
+    regex_count_min: 1
+    pattern: '"era_id"\s*:\s*1[^0-9].*"signal_id"\s*:\s*"NeiKos496"|"signal_id"\s*:\s*"NeiKos496".*"era_id"\s*:\s*1[^0-9]'
+
+  - description: "5 角色 persona.md 全部存在（LORE-COVERAGE ⭐⭐⭐⭐+ 落地证据）"
+    files_exist:
+      - characters/NeiKos496/persona.md
+      - characters/Kalos618/persona.md
+      - characters/SkeMma720/persona.md
+      - characters/HapLotes405/persona.md
+      - characters/PhiLia093/persona.md
+
+forbidden_patterns:
+  - description: "NeiKos496 不得为 wiped（违反 design_v2 §3.3 / 永劫回归核心）"
+    sqlite_query: "SELECT COUNT(*) FROM souls WHERE signal_id='NeiKos496' AND persistence_mode='wiped'"
+    must_equal: 0
+
+  - description: "NeiKos496 在 era_002.incarnations.memory_carryover 不得为 'wiped'"
+    sqlite_query: |
+      SELECT COUNT(*) FROM incarnations i JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='NeiKos496' AND i.memory_carryover='wiped'
+    must_equal: 0
+
+  - description: "PhiLia093 不得为 wiped 或 full（必须是 seed）"
+    sqlite_query: "SELECT COUNT(*) FROM souls WHERE signal_id='PhiLia093' AND persistence_mode IN ('wiped','full')"
+    must_equal: 0
+
+  - description: "souls 表中所有 signal_id 必须有对应 characters/<sid>/persona.md（防孤儿）"
+    custom_check: |
+      for each signal_id in souls:
+        require os.path.isfile(f"characters/{signal_id}/persona.md")
+    must_equal: "all match"
+    rationale: "防止 souls 表行 vs persona.md 不同步——会让 /tick 时 agent-roleplay §二步骤 1 读不到底色"
+
+  - description: "三档分布异常：full>1（白厄是唯一循环者）"
+    sqlite_query: "SELECT COUNT(*) FROM souls WHERE persistence_mode='full'"
+    must_equal: 1
+
+  - description: "三档分布异常：seed>1（PhiLia093 是当前唯一 seed 档）"
+    sqlite_query: "SELECT COUNT(*) FROM souls WHERE persistence_mode='seed'"
+    must_match: "<=1"
+    note: "未来若加入刻法勒类 NPC 可放宽，但本 Era 应 ==1"
+
+forbidden_actions:
+  - 不得修改 souls.persistence_mode（跨 Era 不变；任何变更须双签 + 更新 docs/CHANGELOG.md）
+  - 不得新增 persistence_mode 值（仅 'full'/'seed'/'wiped' 三档）
+  - 不得在 eternal/循环者记忆.jsonl 中删除已有行（append-only）
+  - 不得让 wiped 档角色的 memory_carryover 出现"前世"、"上次轮回"等明确跨 Era 记忆词
+
+acceptance_criteria:
+  - 上述 expected_content 全部通过
+  - 上述 forbidden_patterns 全部为 0 / 不匹配
+  - human_review: "5 角色 persona.md 均符合 LORE-COVERAGE ⭐⭐⭐⭐+ 标准（含词源 / 神权 / 缺陷三要素）"
+  - human_review: "eternal/循环者记忆.jsonl 新增条目语气符合白厄第一人称（不是 narrator 第三人称）"
+
+hook_coverage:
+  - PreToolUse: lore/ / design_v2.md / init_db.py 守护（CANON 不可改）
+  - PostToolUse: §35 eval 提醒（改 souls schema 必跑本 eval + 002-trajectory）
+
+failure_recovery:
+  - 如 NeiKos496 mode 漂移 → 检查 scripts/seed_phase1.py 或最近一次 init_db.py 改动
+  - 如 PhiLia093 mode 为 wiped → seed_phase1.py 应显式设置 'seed'；查最近 commit
+  - 如 persona.md 缺失但 souls 行存在 → 走 /cto-spec 流程补全 persona（参考 LORE-COVERAGE §扩展 12 人模板）
+  - 如 memory_carryover 错档 → 走 002-trajectory failure_recovery 同条目
+
+last_validated: 2026-05-11
+last_run: never
+related_files:
+  - lore/双层循环机制.md
+  - docs/ai-cto/LORE-COVERAGE-REPORT.md
+  - docs/design_v2.md
+  - scripts/init_db.py
+  - scripts/seed_phase1.py
+  - evals/golden-trajectories/002-era-transition-memory-tier.yaml
+  - .claude/skills/era-end/SKILL.md

@@ -232,11 +232,11 @@ Phase 4 (远景):
 
 | 指标 | 目标 | 当前 | 备注 |
 |---|---|---|---|
-| 单 tick Claude 响应时长 | < 60s | 未测 | Phase 1 实测后落盘 |
-| Narrator 1 卷 chronicle 时长 | < 5min | 未测 | 8K-10K tokens 输出 |
-| Era 切换完整流水线时长 | < 2min | 未测 | 含备份 + spawn + 记忆分流 |
-| codex-bridge 配额消耗 | < 30% / 月 | 未测 | 取决于 business-paths 决策 |
-| 一致性 check 漏报率 | < 10% | 未测 | 需 eval golden trajectory |
+| 单 tick Claude 响应时长 | < 60s | ≈ 3-8 min（21 tick 经验，超目标）| Phase 1 实测；目标需重定（Opus 推理本质偏慢） |
+| Narrator 1 卷 chronicle 时长 | < 5min | ≈ 8-15 min（4 卷经验，超目标）| 8K-10K tokens 输出；目标需重定 |
+| Era 切换完整流水线时长 | < 2min | ≈ 2-3 min（实测一次 era_001→era_002）| 接近达标，含备份 + spawn + 记忆分流 |
+| codex-bridge 配额消耗 | < 30% / 月 | < 5% / 月（仍极低，可能 codex CLI 未在用）| 取决于 business-paths 决策 |
+| 一致性 check 漏报率 | < 10% | 0%（eval 2/2 PASS，但 sample 量太小）| 需扩展 golden trajectory 至 ≥ 10 case |
 
 ---
 

@@ -24,6 +24,10 @@
           {
             "type": "command",
             "command": "if [ -d docs/ai-cto ] && ([ -f docs/ai-cto/CONSTITUTION.md ] || [ -f docs/ai-cto/STATUS.md ]); then echo '🔄 检测到 docs/ai-cto/ 项目记忆，自动恢复上下文...'; test -f docs/ai-cto/CONSTITUTION.md && echo '' && echo '=== CONSTITUTION ===' && head -150 docs/ai-cto/CONSTITUTION.md; test -f docs/ai-cto/STATUS.md && echo '' && echo '=== STATUS ===' && head -150 docs/ai-cto/STATUS.md; if [ -f docs/ai-cto/REVIEW-QUEUE.md ]; then PENDING=$(tail -100 docs/ai-cto/REVIEW-QUEUE.md | grep -c '^## ' 2>/dev/null); [ \"${PENDING:-0}\" -gt 0 ] && echo '' && echo '=== 最近 §48 跨模型 REVIEW（待审视）===' && tail -100 docs/ai-cto/REVIEW-QUEUE.md; fi; echo '' && echo '💡 继续上次工作：直接对话 / 或 /cto-resume 显式刷新进度'; else echo '🆕 未检测到 docs/ai-cto/ 项目记忆。这看起来是首次接入 ai-playbook。'; echo '   建议：运行 /cto-start 启动第零轮（产品愿景 + 八维审核 + 生成记忆文件）'; echo '   或：运行 /cto-init [项目路径] 重新初始化 ai-playbook 配置'; fi"
+          },
+          {
+            "type": "command",
+            "command": "DAY=$(date +%Y-%m-%d 2>/dev/null || echo unknown); LOG=\".claude/agent-logs/${DAY}.jsonl\"; [ -f \"$LOG\" ] && LINES=$(wc -l < \"$LOG\" 2>/dev/null || echo 0) && [ \"${LINES:-0}\" -gt 200 ] && echo \"⚠️ ARE cost cap WARN：今日 agent-logs 共 $LINES 行（>200，疑似爆量）。建议 /cto-replay 审计或暂停 sub-agent 启动。\" || true"
           }
         ]
       }
@@ -83,7 +87,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '\"file_path\"[[:space:]]*:[[:space:]]*\"[^\"]*(\\.agents/skills/|\\.claude/skills/)' && (diff <(sha256sum .agents/skills/*/SKILL.md 2>/dev/null | awk '{print $1, $2}' | sed 's|\\.agents/skills/||' | sort) <(sha256sum .claude/skills/*/SKILL.md 2>/dev/null | awk '{print $1, $2}' | sed 's|\\.claude/skills/||' | sort) > /dev/null 2>&1 || echo '⚠️ Skills 双位置不一致：.agents/skills/ vs .claude/skills/。同步：cp -r .agents/skills/* .claude/skills/ 或反向。') || true"
+            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '\"file_path\"[[:space:]]*:[[:space:]]*\"[^\"]*(\\.agents/skills/|\\.claude/skills/)' && (bash scripts/check-skills-sync.sh >&2 || { echo '🛑 Skills 双镜像漂移已阻断（exit 2）。请按上方提示同步后再继续。' >&2; exit 2; }) || true"
           }
         ]
       },

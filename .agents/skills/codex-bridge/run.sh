@@ -251,4 +251,13 @@ fi
 } &
 
 disown 2>/dev/null
+
+# 失败 surface（ARE §43 改进 #2）：如最近一次 codex-bridge 失败/跳过，写一条 ALERT 到 STATUS.md 末尾供下次 SessionStart 看见
+if [ -f docs/ai-cto/CODEX-REVIEW-LOG.md ]; then
+  LAST_LINE=$(tail -1 docs/ai-cto/CODEX-REVIEW-LOG.md 2>/dev/null)
+  if echo "$LAST_LINE" | grep -qE "mode=failed|mode=skipped"; then
+    echo "[CODEX-REVIEW-ALERT $(date -Iseconds 2>/dev/null || date)] $LAST_LINE" >> docs/ai-cto/STATUS.md
+  fi
+fi
+
 exit 0
