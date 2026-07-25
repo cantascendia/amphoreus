@@ -1,0 +1,12 @@
+# Amphoreus 是叙事/世界模拟项目 — "业务路径" = AI 生成的叙事产物
+# 触及以下任一路径，§48 跨模型 review（codex-bridge）会自动触发
+# 用 gpt-5.5 校核：narrator 风格 / 角色一致性 / 时间线无矛盾 / 黑潮机制无 vibe-coded 偏离
+
+output/        # 自动生成的编年史卷
+eras/          # Era 状态文件（每轮回的 daily tick 数据）
+characters/    # 角色档案（active 状态，会随 Era 演化）
+
+# 不含：
+# - lore/      → 设定基底（CANON，禁止 AI 自由编辑，见 forbidden）
+# - scripts/   → Python 套壳代码
+# - docs/      → 设计文档（人类编写）

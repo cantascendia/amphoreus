@@ -4,6 +4,37 @@
 
 ---
 
+## 光历 4931 年自由之月第三日 · site 可视化层 + city_state 表
+
+> *如此事写就于光历 4931 年自由之月第三日，神礼观众首次将权杖映像投于双耳壶之外。*
+
+**新增**：
+
+- `site/`（9 页 HTML/CSS/JS 静态可视化层）— 取自 Claude Design 设计 bundle，pixel-perfect 落地：
+  - `index / chronicle / heirs / titans / tide / scepter / cities / codex / progress`
+  - 古典 / 来古士双视角切换（侧边栏，状态存 localStorage）
+- `colors_and_type.css`（项目根级设计令牌：gold / marble / bronze / wine / blackwave + Cinzel/Cormorant/Noto Serif SC/JetBrains Mono）
+- `scripts/build_site_data.py`：SQLite → `site/data.js` 桥接器
+  - 实时来源：`era_state` / `titans.state` / `incarnations` / `pollution_events` / `chronicler_entries` / `city_state`
+  - lore 静态：5 个 Era 摘要 / 13 黄金裔名册 / 12 泰坦 path 映射
+  - 暴露 `AMPH.CANON_ENTRIES`（is_canon=1 全文）供 codex / chronicle 渲染
+- `tick` skill 第 5.5 步：每 tick 末必跑 `python scripts/build_site_data.py`（同步 .claude / .agents 双份）
+
+**Schema 变更**（version 1 → 2）：
+
+- 新表 `city_state`（PRIMARY KEY = `era_id` + `city_id`）
+  - 字段：`name / en / titan / motto / pollution / status / map_x / map_y`
+  - status CHECK：`shining / opening / mobile / crisis / stable / sanctum / wandering / external / overrun / silent`
+  - 索引：`idx_city_state_era`
+  - 用途：每 Era 独立的城邦状态——pollution 随 tick 变化；坐标 / motto 由 init 时 lore 播种
+- `init_db.py` 新增 `CITIES_SEED` + `seed_cities()` — 幂等播种 7 个 Phase 1 城邦至 era_id=1（INSERT OR IGNORE）
+
+**回填**：现有 `eras/era_001/state.db` 已应用新 schema 并播种 7 城邦（斯缇科西亚 0.71 / 悬锋城 0.55 / 神悟树庭 0.34 / 雅努萨波利斯 0.22 / 奥赫玛 0.18 / 黎明云崖 0.12 / 哀丽秘榭 0.05）。原有数据未受影响。
+
+**写规则补充**：tick 时若涉及城邦特定事件（如黎明云崖被黑潮波及），应同步 UPDATE `city_state.pollution` — 不要只更新 `era_state.pollution`（全境）。
+
+---
+
 ## 光历 4931 年自由之月第一日 · 项目开光（骨架就位）
 
 > *如此事写就于光历 4931 年自由之月第一日，神礼观众于双耳壶之内见证。*

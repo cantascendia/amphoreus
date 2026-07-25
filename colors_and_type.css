@@ -1,0 +1,400 @@
+/* ==========================================================================
+   Amphoreus Design System — colors & type
+   翁法罗斯设计系统 · 颜色与字体
+
+   The brand surface is "Greek tragic epic on a substrate of electrical signals."
+   Two coexisting layers:
+     - Marble side (default): warm marble, gold, bronze, wine ink. Sharp corners.
+     - Cyber substrate (rare):  ink-black, bronze grid, mono signal text.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ----------------------------------------------------------------------
+     1. Color tokens — raw palette
+     ---------------------------------------------------------------------- */
+
+  /* Gold (chrysos) — primary. Warm, slightly green-shifted aged temple-leaf. */
+  --gold-50:  #fbf6e6;
+  --gold-100: #f3e7b9;
+  --gold-200: #ead68a;
+  --gold-300: #dec45c;
+  --gold-400: #cfae3e;
+  --gold-500: #b8932a;  /* canonical "chrysos" */
+  --gold-600: #997622;
+  --gold-700: #76591a;
+  --gold-800: #503d12;
+  --gold-900: #2d220a;
+
+  /* Marble (parian) — neutral light. Cool warm-white, faint pink undertone. */
+  --marble-warm: #f5efe2;
+  --marble:      #ece5d3;
+  --marble-cool: #ddd4be;
+  --marble-edge: #c8bea2;
+
+  /* Bronze (oreichalkos) — secondary metal. Antikythera gears, inlays. */
+  --bronze-100: #d3b893;
+  --bronze-300: #ad8a5b;
+  --bronze-500: #82613a;  /* canonical bronze */
+  --bronze-700: #553e22;
+  --bronze-900: #2c2010;
+
+  /* Wine (oinos) — mortal blood, dusk between twin moons. Use sparingly. */
+  --wine-300: #a8443d;
+  --wine-500: #7a2620;  /* canonical wine */
+  --wine-700: #4d1612;
+
+  /* Ink (melas) — near-black with violet undertone. */
+  --ink-300: #5a5560;
+  --ink-500: #2f2a35;
+  --ink-700: #1a1620;
+  --ink-900: #0d0a12;
+
+  /* Blackwave (μέλαινα παλίρροια) — corruption accent. Bruised iridescent. */
+  --blackwave-300: #4d6e6c;
+  --blackwave-500: #1f3a3e;
+  --blackwave-700: #0f1f26;
+  --blackwave-violet: #2a1f3d;
+
+  /* Twin moons */
+  --moon-red:  #c45a3e;
+  --moon-gold: #d4a64a;
+
+  /* ----------------------------------------------------------------------
+     2. Semantic tokens
+     ---------------------------------------------------------------------- */
+
+  /* Backgrounds */
+  --bg-page:      var(--marble-warm);
+  --bg-surface:   var(--marble);
+  --bg-recessed:  var(--marble-cool);
+  --bg-cyber:     var(--ink-700);
+  --bg-cyber-deep:var(--ink-900);
+
+  /* Foreground text */
+  --fg-1: var(--ink-700);   /* primary body on marble */
+  --fg-2: var(--ink-500);   /* secondary text */
+  --fg-3: var(--ink-300);   /* tertiary, captions */
+  --fg-mute: #847d6d;       /* muted on marble */
+  --fg-on-cyber:    var(--marble-warm);
+  --fg-on-cyber-2:  #a39e8e;
+
+  /* Accents / brand */
+  --gold:        var(--gold-500);
+  --gold-bright: var(--gold-300);
+  --gold-deep:   var(--gold-700);
+  --bronze:      var(--bronze-500);
+  --bronze-soft: var(--bronze-300);
+  --wine:        var(--wine-500);
+  --blackwave:   var(--blackwave-500);
+
+  /* Semantic states (use mythic mappings — never red/green/yellow stoplight) */
+  --state-stable:    var(--gold-500);    /* Coreflame burning */
+  --state-warning:   var(--bronze-300);  /* Gold thread fraying */
+  --state-critical:  var(--wine-500);    /* Mortal blood */
+  --state-corrupt:   var(--blackwave-500); /* Black Tide */
+
+  /* Borders */
+  --hairline:        var(--bronze-500);
+  --hairline-soft:   color-mix(in srgb, var(--bronze-500) 40%, transparent);
+  --hairline-strong: var(--bronze-700);
+
+  /* ----------------------------------------------------------------------
+     3. Type tokens
+     ---------------------------------------------------------------------- */
+
+  --font-display: 'Cinzel', 'Noto Serif SC', 'Times New Roman', serif;
+  --font-body:    'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
+  --font-cjk:     'Noto Serif SC', 'Cormorant Garamond', serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Type scale — modular, slightly Homeric (long jumps at the top) */
+  --fs-mono:    13px;
+  --fs-caption: 13px;
+  --fs-small:   15px;
+  --fs-body:    18px;
+  --fs-lead:    21px;
+  --fs-h4:      24px;
+  --fs-h3:      32px;
+  --fs-h2:      44px;
+  --fs-h1:      64px;
+  --fs-display: 96px;   /* hero / chapter title */
+  --fs-monumental: 144px; /* opening invocation */
+
+  --lh-tight: 1.1;
+  --lh-snug:  1.25;
+  --lh-prose: 1.6;
+  --lh-loose: 1.8;
+
+  --tracking-display: 0.18em; /* monumental titles, lapidary spacing */
+  --tracking-caps:    0.12em; /* small caps */
+  --tracking-mono:    0.04em;
+  --tracking-body:    0.005em;
+
+  /* ----------------------------------------------------------------------
+     4. Spacing — base 8px, with mythic jumps
+     ---------------------------------------------------------------------- */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  24px;
+  --sp-6:  32px;
+  --sp-7:  48px;
+  --sp-8:  64px;
+  --sp-9:  96px;
+  --sp-10: 144px;
+  --sp-11: 240px; /* the "epic" jump */
+
+  /* ----------------------------------------------------------------------
+     5. Radii — sharp on marble, near-zero on cyber
+     ---------------------------------------------------------------------- */
+  --r-0: 0;
+  --r-1: 2px;        /* cyber-side max */
+  --r-pill: 999px;   /* the rare oracle/coin button */
+
+  /* ----------------------------------------------------------------------
+     6. Motion
+     ---------------------------------------------------------------------- */
+  --ease: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --t-micro: 200ms;
+  --t-surface: 400ms;
+  --t-ambient: 1200ms;
+
+  /* ----------------------------------------------------------------------
+     7. Shadows / glow — restrained
+     ---------------------------------------------------------------------- */
+  --gleam-inset: inset 0 0 24px rgba(184, 147, 42, 0.18);
+  --signal-glow: 0 0 16px rgba(123, 191, 180, 0.25);
+}
+
+/* ==========================================================================
+   Base / semantic element styles
+   ========================================================================== */
+
+html, body {
+  background: var(--bg-page);
+  color: var(--fg-1);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-prose);
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle paper-grain background for marble surfaces */
+body.amph-marble {
+  background:
+    radial-gradient(ellipse at 20% 10%, var(--marble-warm) 0%, var(--marble) 60%, var(--marble-cool) 100%);
+  background-attachment: fixed;
+}
+
+/* Cyber-substrate body */
+body.amph-cyber {
+  background: var(--bg-cyber);
+  color: var(--fg-on-cyber);
+}
+
+/* --- Display & headings --- */
+
+h1, .amph-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0 0 var(--sp-5);
+}
+
+h2, .amph-h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0 0 var(--sp-4);
+}
+
+h3, .amph-h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0 0 var(--sp-3);
+}
+
+h4, .amph-h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-h4);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-body);
+  font-style: italic;
+  color: var(--fg-1);
+  margin: 0 0 var(--sp-3);
+}
+
+.amph-monumental {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-monumental);
+  line-height: 1.0;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+.amph-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+/* --- Body & prose --- */
+
+p, .amph-body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-prose);
+  color: var(--fg-1);
+  margin: 0 0 var(--sp-4);
+  text-wrap: pretty;
+}
+
+.amph-lead {
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-prose);
+  font-style: italic;
+  color: var(--fg-2);
+}
+
+.amph-small {
+  font-size: var(--fs-small);
+  color: var(--fg-2);
+}
+
+.amph-caption {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--fg-3);
+  font-weight: 500;
+}
+
+/* --- Oracle / chronicle / signal — semantic specialty styles --- */
+
+.amph-oracle {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-prose);
+  color: var(--gold-deep);
+  border-left: 1px solid var(--gold);
+  padding: var(--sp-3) var(--sp-5);
+  margin: var(--sp-5) 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 60%);
+}
+
+.amph-chronicle {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-loose);
+  color: var(--fg-1);
+  text-indent: 0;
+  text-wrap: pretty;
+}
+
+.amph-chronicle::first-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 4em;
+  float: left;
+  line-height: 0.85;
+  margin: 0.05em 0.08em 0 0;
+  color: var(--gold);
+}
+
+.amph-signal {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--blackwave-300);
+  background: var(--bg-cyber);
+  padding: 2px 6px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-1);
+}
+
+.amph-seal {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: var(--fs-small);
+  color: var(--fg-3);
+  text-align: center;
+  margin-top: var(--sp-7);
+}
+
+a, .amph-link {
+  color: var(--fg-1);
+  text-decoration: none;
+  background-image: linear-gradient(var(--bronze), var(--bronze));
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  background-position: 0 100%;
+  transition: background-size var(--t-micro) var(--ease), color var(--t-micro) var(--ease);
+}
+a:hover, .amph-link:hover {
+  color: var(--gold-deep);
+  background-size: 100% 1px;
+}
+
+hr, .amph-rule {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: var(--sp-6) 0;
+}
+
+.amph-rule-double {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  height: 5px;
+  margin: var(--sp-7) 0;
+  position: relative;
+}
+.amph-rule-double::after {
+  content: '✦';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-page);
+  color: var(--bronze);
+  padding: 0 var(--sp-4);
+  font-size: 14px;
+}
+
+/* Selection */
+::selection { background: var(--gold-200); color: var(--ink-700); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

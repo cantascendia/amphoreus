@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>城邦索引 · Cities</title><link rel="stylesheet" href="site.css"/></head>
+<body><div class="scanline"></div>
+<main class="amph-main" data-screen-label="07 Cities">
+  <header class="amph-page-header">
+    <div><div class="label">CITY-STATES · 翁法罗斯各邦</div><h1>城邦索引</h1></div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);">7 KNOWN · MORE LOST TO TIDE</div>
+  </header>
+  <div id="grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;"></div>
+  <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+</main>
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('cities');
+  const grid = document.getElementById('grid');
+  const STORIES = {
+    'okhema': '云石市集、云石天宫、岁月遗珍。法吉娜赐福的浴池。律法之邦。',
+    'janusopolis': '千门之城。每扇门只向内开。神谕在此被翻译。',
+    'kremnos': '尼卡多利的移动堡垒。城邦本身即是战车。难以追踪。',
+    'styxia': '亡灵之河的渡口。遐蝶的故乡。海瑟音守候之地。',
+    'tree-court': '理性之巨树。神悟树庭的七贤人在此论道。瑟希斯空壳尚存。',
+    'aedes-elysiae': '由记忆构筑的虚构空间。白厄与昔涟儿时的故乡。每次轮回的起点。',
+    'dawncliff': '艾格勒最初降临之处。日光在此分昼。十二英雄曾在此誓盟。',
+  };
+  AMPH.CITIES.forEach(c=>{
+    const t = AMPH.TITANS.find(x=>x.id===c.titan);
+    grid.innerHTML += `
+      <article class="amph-card bordered" style="position:relative;">
+        <span class="corner tl"></span><span class="corner br"></span>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="amph-caption">CITY-STATE · ${c.en.toUpperCase()}</div>
+            <h3 style="margin:6px 0 4px;font-size:24px;">${c.name}</h3>
+            <div style="font-family:var(--font-cjk);font-size:14px;color:var(--fg-2);">${c.motto}</div>
+          </div>
+          <span class="b ${c.pollution>0.5?'tide':'gold'}">${(c.pollution*100).toFixed(0)}%</span>
+        </div>
+        <p style="font-family:var(--font-cjk);font-size:14px;line-height:1.7;color:var(--fg-1);margin:14px 0 0;">${STORIES[c.id]||''}</p>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--hairline-soft);display:flex;justify-content:space-between;font-size:12px;">
+          <span>所奉泰坦 · <b>${t?t.name:''}</b></span>
+          <span style="font-family:var(--font-mono);color:var(--bronze);letter-spacing:0.14em;text-transform:uppercase;">${c.status}</span>
+        </div>
+      </article>`;
+  });
+</script>
+</body></html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>项目进度 · Progress</title><link rel="stylesheet" href="site.css"/></head>
+<body><div class="scanline"></div>
+<main class="amph-main" data-screen-label="09 Progress">
+  <header class="amph-page-header">
+    <div><div class="label">EXPERIMENT PROGRESS · δ-me13</div><h1>项目进度</h1></div>
+    <div class="twinmoons"><span class="m red"></span><span class="m gold"></span></div>
+  </header>
+
+  <div class="amph-oracle">开始测试第一次模拟的轮回。所有变量已加载，所有因子已就位。等待第一次火种被取回。</div>
+
+  <section style="display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:32px;">
+    <div class="amph-card bordered" style="padding:24px;">
+      <span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-caption">CURRENT CYCLE</div>
+      <div class="amph-stat" style="margin-top:8px;"><span class="num" style="font-size:84px;">000001</span><span class="lbl">/ 33,550,337</span></div>
+      <div class="amph-bar" style="margin-top:14px;"><span style="width:0.0001%;background:var(--gold);"></span></div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:6px;">progress · 0.000003%</div>
+    </div>
+    <div class="amph-card bordered" style="padding:24px;">
+      <span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-caption">COREFLAMES</div>
+      <div class="amph-stat" style="margin-top:8px;"><span class="num" style="font-size:84px;">0</span><span class="lbl">of TWELVE</span></div>
+      <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:14px;">
+        ${Array.from({length:12}).map(()=>'<span style=\"aspect-ratio:1;background:transparent;border:1px solid var(--hairline);\"></span>').join('')}
+      </div>
+    </div>
+  </section>
+
+  <hr class="amph-hairline2"/>
+
+  <h2 style="font-size:22px;">里程碑 · MILESTONES</h2>
+  <div style="display:grid;gap:0;">
+    <div class="ms done">
+      <span class="dot"></span><div class="ts">光历 4870 · 自由之月 21</div>
+      <div class="t"><b>实验初始化</b><br/><span style="color:var(--fg-2);">12 因子加载完成。权杖 δ-me13 接管演算。</span></div>
+    </div>
+    <div class="ms done">
+      <span class="dot"></span><div class="ts">光历 4870 · 自由之月 21</div>
+      <div class="t"><b>泰坦稳定锚定</b><br/><span style="color:var(--fg-2);">12 火种已绑定至各自神位。</span></div>
+    </div>
+    <div class="ms current">
+      <span class="dot"></span><div class="ts">光历 4870 · 自由之月 21</div>
+      <div class="t"><b>第一次模拟轮回 · 进行中</b><br/><span style="color:var(--fg-2);">黄金裔已踏出哀丽秘榭。开拓者尚未介入。</span></div>
+    </div>
+    <div class="ms todo">
+      <span class="dot"></span><div class="ts">— 待证 —</div>
+      <div class="t"><b>第一枚火种被取回</b><br/><span style="color:var(--fg-2);">将解锁「再创世」演算路径。</span></div>
+    </div>
+    <div class="ms todo">
+      <span class="dot"></span><div class="ts">— 待证 —</div>
+      <div class="t"><b>「再创世」首次完成</b><br/><span style="color:var(--fg-2);">十二火种归位，世界回退至哀丽秘榭。</span></div>
+    </div>
+    <div class="ms far">
+      <span class="dot"></span><div class="ts">cycle 28,371,292</div>
+      <div class="t"><b>博识尊瞥视</b><br/><span style="color:var(--fg-2);">「智识」星神再次注意到此处演算。方程演化指数级上升。</span></div>
+    </div>
+    <div class="ms far">
+      <span class="dot"></span><div class="ts">cycle 33,550,336</div>
+      <div class="t"><b>永劫回归收束</b><br/><span style="color:var(--fg-2);">外来变量介入。实验进入最终阶段。</span></div>
+    </div>
+  </div>
+
+  <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+</main>
+
+<style>
+  .ms { display:grid; grid-template-columns: 32px 200px 1fr; gap:18px; padding:18px 0; border-top:1px solid var(--hairline-soft); align-items:flex-start; }
+  .ms .dot { width:14px; height:14px; border-radius:50%; border:1px solid var(--bronze); margin-top:4px; }
+  .ms.done .dot { background:var(--gold); border-color:var(--gold); }
+  .ms.current .dot { background:var(--wine-500); border-color:var(--wine-500); box-shadow:0 0 12px var(--wine-300); animation:pulse 1.4s ease-in-out infinite; }
+  .ms.todo .dot { background:transparent; }
+  .ms.far .dot { background:var(--blackwave-500); border-color:var(--blackwave-500); opacity:0.5; }
+  .ms .ts { font-family:var(--font-mono); font-size:11px; color:var(--bronze); letter-spacing:0.14em; padding-top:2px; }
+  .ms .t { font-family:var(--font-cjk); font-size:14px; color:var(--ink-700); line-height:1.7; }
+  .ms.far .t, .ms.todo .t { color:var(--fg-3); }
+</style>
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>AMPH_CHROME.mountChrome('progress');</script>
+</body></html>

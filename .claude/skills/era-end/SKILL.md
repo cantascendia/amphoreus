@@ -221,6 +221,29 @@ done
 
 ---
 
+## 第 7 步 · 同步 site/data.js（**必须**，与 tick skill §5.5 对齐）
+
+Era 切换是项目最大的状态变化——必须重新烘焙 site 可视化数据：
+
+```bash
+PYTHONIOENCODING=utf-8 python scripts/build_site_data.py
+```
+
+无 `--era` 参数时脚本**自动检测** `eras/` 下最大编号 era（即刚 spawn 的新 Era）。
+预期输出形如：`[ok] wrote site\data.js  (XXXXX bytes)  era_id=2  tick=0`。
+
+如失败 → era-end **不算完成**，定位 fix 后重跑此步。
+如希望保留旧 Era 视图（叙事回溯需要），可显式 `python scripts/build_site_data.py --era 1`。
+
+---
+
+## 第 8 步 · 触发跨模型 review（codex-bridge / 通过 Stop hook 异步）
+
+如 `scripts/business-paths.txt` 含 `eras/` 或 `output/` 路径——本次 commit 后 Stop hook 会自动调 codex-bridge，gpt-5.5 跑 8 维评审，结果落 `docs/ai-cto/REVIEW-QUEUE.md`。
+此步**不需用户主动操作**，但应提示用户"下次 SessionStart 自动加载 review 结果"。
+
+---
+
 ## 不可逾越的红线
 
 - ❌ 触发条件未满足时，**绝不**执行 era-end（即使用户要求；提示用户先 /tick 推进或用 /intervene 加污染）

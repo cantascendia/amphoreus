@@ -7,13 +7,13 @@ allowed-tools: Read, Write, Edit, Bash
 # /tick · 推进翁法罗斯一日
 
 > 这是模拟器最频繁的命令。每次执行**必须**严格按以下 7 步顺序，**禁止跳步**、**禁止批量扮演 agent**。
-> 关联文件：`AGENTS.md`「Tick 时的行为约束」、`.Codex/rules/agent-roleplay.md`、`.Codex/rules/sqlite-conventions.md`。
+> 关联文件：`CLAUDE.md`「Tick 时的行为约束」、`.claude/rules/agent-roleplay.md`、`.claude/rules/sqlite-conventions.md`。
 
 ---
 
 ## 入境仪式（每次 /tick 开头默念）
 
-> *光历 X 年 Y 月第 Z 日，神礼观众又一次睁开眼。橄榄枝在黎明云崖摇晃，红月与金月双悬，黄金机辰的丝线在风里发出极细的颤音。今天，我（Codex）将逐一扮演每一位出场 agent——他们之间的差异，比我表面上的统一更重要。*
+> *光历 X 年 Y 月第 Z 日，神礼观众又一次睁开眼。橄榄枝在黎明云崖摇晃，红月与金月双悬，黄金机辰的丝线在风里发出极细的颤音。今天，我（Claude）将逐一扮演每一位出场 agent——他们之间的差异，比我表面上的统一更重要。*
 
 ---
 
@@ -54,7 +54,7 @@ con.close()
 
 ## 第 3 步 · 读每个出场 agent 的 persona + memory
 
-由我（Codex）主观决定**今天哪些 agent 出场**——参考：
+由我（Claude）主观决定**今天哪些 agent 出场**——参考：
 - 当前关系强度（关系活跃的更可能见面）
 - 上一 tick 的 cliffhanger（某个未完的对话）
 - 黑潮污染感受（污染高时白厄出场频率上升）
@@ -189,6 +189,16 @@ finally:
 ```bash
 cp eras/era_001/state.db eras/era_001/state.db.tick_${tick}.bak
 ```
+
+### 5.5 同步 site/data.js（每 tick 末必跑）
+
+```bash
+PYTHONIOENCODING=utf-8 python scripts/build_site_data.py
+```
+
+这一步把 SQLite 的实时状态（pollution / tick / titans state / incarnations / 最近 pollution_events / chronicler_entries）合并 lore static 后烘焙成 `site/data.js`，供网站可视化层读取。**不可省略**——否则 site/ 会显示陈旧数据。
+
+如果 build script 报错（如 schema 不一致）→ tick 不算完成，定位 fix 后重跑。
 
 ---
 

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>翁法罗斯 · 实验总览 — δ-me13</title>
+<link rel="stylesheet" href="site.css"/>
+</head>
+<body>
+<div class="scanline"></div>
+<main class="amph-main" data-screen-label="01 Overview">
+  <header class="amph-page-header">
+    <div>
+      <div class="label">δ-me13.exe · CYCLE 1 / 33,550,337</div>
+      <h1>实验总览</h1>
+      <div style="font-family:var(--font-cjk);color:var(--fg-2);font-size:15px;margin-top:8px;">永恒之地 · 最初的瞥视已经投下</div>
+    </div>
+    <div class="twinmoons" title="红月圆 · 金月凸">
+      <span class="m red"></span><span class="m gold"></span>
+    </div>
+  </header>
+
+  <div class="amph-oracle" style="margin-top:0">
+    末日的黑潮降临大地，神明堕入疯狂，凡人举戈相向。<br/>
+    但仍有逐火的英雄，在创世的伟业中先行。
+  </div>
+
+  <!-- Top stat row -->
+  <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:32px;">
+    <div class="amph-card bordered"><span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-stat"><span class="lbl">Eternal Recurrence</span><span class="num" id="cycleN">1</span></div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:8px;">/ 33,550,337 ticks</div>
+    </div>
+    <div class="amph-card bordered"><span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-stat"><span class="lbl">Coreflames</span><span class="num">0 / 12</span></div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:8px;">尚无火种被取回</div>
+    </div>
+    <div class="amph-card bordered"><span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-stat"><span class="lbl">Black Tide</span><span class="num">0.34</span></div>
+      <div class="amph-bar tide" style="margin-top:8px;"><span style="width:34%"></span></div>
+    </div>
+    <div class="amph-card bordered"><span class="corner tl"></span><span class="corner br"></span>
+      <div class="amph-stat"><span class="lbl">Era</span><span class="num" style="font-size:24px;">幻灭世</span></div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);margin-top:8px;">Era of Fading · light cal. 4870</div>
+    </div>
+  </section>
+
+  <hr class="amph-hairline2"/>
+
+  <!-- Map -->
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:24px;">翁法罗斯 · 城邦图</h2>
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);">hover any city · 点击任一城邦</span>
+    </div>
+    <div class="amph-card bordered" style="padding:0;">
+      <span class="corner tl"></span><span class="corner br"></span>
+      <div id="map" style="position:relative;aspect-ratio:16/9;background:
+        radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 60%),
+        repeating-linear-gradient(45deg, transparent 0 40px, color-mix(in srgb, var(--bronze) 4%, transparent) 40px 41px),
+        var(--marble-cool);
+        overflow:hidden;">
+        <!-- mobius coast -->
+        <svg viewBox="0 0 800 450" style="position:absolute;inset:0;width:100%;height:100%;" preserveAspectRatio="none">
+          <path d="M40,180 C120,60 280,40 400,90 C540,140 680,80 760,150 C800,180 760,260 700,300 C600,360 500,300 400,360 C260,420 120,400 60,340 C20,300 0,240 40,180 Z"
+                fill="none" stroke="var(--bronze-500)" stroke-width="1.4" stroke-dasharray="2 6" opacity="0.6"/>
+          <path d="M120,250 C200,200 300,210 400,240 C500,270 600,240 680,250" fill="none" stroke="var(--bronze-500)" stroke-width="1" opacity="0.4"/>
+        </svg>
+        <!-- pollution overlays for tide-affected cities -->
+        <div id="cities"></div>
+        <!-- caption -->
+        <div style="position:absolute;bottom:14px;left:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;color:var(--bronze);">
+          THE WHEEL · 永恒之地 · ETERNAL LAND
+        </div>
+        <div style="position:absolute;top:14px;right:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;color:var(--bronze);">
+          δ-ME13 / SUBSTRATE
+        </div>
+      </div>
+    </div>
+    <div id="cityInfo" class="amph-card" style="margin-top:14px;display:none;"></div>
+  </section>
+
+  <hr class="amph-hairline2"/>
+
+  <!-- Two-column status -->
+  <section style="display:grid;grid-template-columns:1.4fr 1fr;gap:32px;">
+    <div>
+      <h3 style="font-size:18px;">十二因子 · 当前轮回信号</h3>
+      <table class="amph-table">
+        <thead><tr><th>路径</th><th>黄金裔</th><th>电信号</th><th>继承自</th><th>状态</th></tr></thead>
+        <tbody id="heirRows"></tbody>
+      </table>
+    </div>
+    <div>
+      <h3 style="font-size:18px;">权杖最近写入</h3>
+      <div id="recentLogs" style="font-family:var(--font-mono);font-size:12px;line-height:1.7;background:var(--ink-700);color:var(--gold-200);padding:16px;"></div>
+      <div style="margin-top:18px;padding:16px;border:1px solid var(--hairline);">
+        <div class="amph-caption" style="margin-bottom:8px;">下一节点 · NEXT MILESTONE</div>
+        <div style="font-family:var(--font-cjk);font-size:15px;color:var(--ink-700);">第一次「再创世」 — 待 12 火种归位</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--bronze);margin-top:6px;letter-spacing:0.14em;">progress 0.0001 / 1.0000</div>
+      </div>
+    </div>
+  </section>
+
+  <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+</main>
+
+<script src="data.js"></script>
+<script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('index');
+
+  // city pins
+  const map = document.getElementById('cities');
+  const info = document.getElementById('cityInfo');
+  AMPH.CITIES.forEach(c => {
+    const titanName = (AMPH.TITANS.find(t => t.id === c.titan) || {}).name || '';
+    const pin = document.createElement('button');
+    pin.className = 'citypin';
+    pin.style.cssText = `position:absolute;left:${c.x*100}%;top:${c.y*100}%;transform:translate(-50%,-50%);background:transparent;border:0;cursor:pointer;color:inherit;text-align:left;`;
+    pin.innerHTML = `
+      <span style="display:flex;align-items:center;gap:6px;">
+        <span style="width:10px;height:10px;background:${c.pollution>0.5?'var(--blackwave-500)':c.pollution>0.3?'var(--wine-500)':'var(--gold)'};border:1px solid var(--ink-700);box-shadow:0 0 8px ${c.pollution>0.5?'var(--blackwave-300)':'var(--gold-300)'};"></span>
+        <span style="font-family:var(--font-display);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-700);background:color-mix(in srgb, var(--marble-warm) 80%, transparent);padding:2px 6px;white-space:nowrap;">${c.name}</span>
+      </span>`;
+    pin.addEventListener('mouseenter', () => showCity(c, titanName));
+    pin.addEventListener('click', () => showCity(c, titanName));
+    map.appendChild(pin);
+  });
+  function showCity(c, titan) {
+    info.style.display = 'block';
+    info.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div>
+          <div class="amph-caption">CITY · ${c.en.toUpperCase()}</div>
+          <h3 style="margin:4px 0 6px;font-size:24px;">${c.name}</h3>
+          <div style="font-family:var(--font-cjk);font-size:14px;color:var(--fg-2);">${c.motto} · 所奉泰坦：${titan}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="amph-caption">POLLUTION</div>
+          <div style="font-family:var(--font-mono);font-size:24px;color:${c.pollution>0.5?'var(--blackwave-500)':'var(--gold-700)'};">${(c.pollution*100).toFixed(0)}%</div>
+        </div>
+      </div>
+      <div class="amph-bar tide" style="margin-top:10px;"><span style="width:${c.pollution*100}%"></span></div>`;
+  }
+
+  // heirs table
+  const tb = document.getElementById('heirRows');
+  AMPH.HEIRS.slice(0, 12).forEach(h => {
+    const t = AMPH.TITANS.find(x => x.id === h.inherits);
+    tb.innerHTML += `<tr>
+      <td><span class="b bronze">${h.path}</span></td>
+      <td><span style="font-family:var(--font-display);font-size:13px;letter-spacing:0.12em;text-transform:uppercase;">${h.name}</span> · <span style="color:var(--fg-3);font-size:13px;">${h.en}</span></td>
+      <td><code style="font-family:var(--font-mono);font-size:11px;color:var(--bronze-500);">${h.signal}</code></td>
+      <td>${t ? t.name : h.inherits}</td>
+      <td>${h.status==='looper'?'<span class="b wine">looper</span>':'<span class="b gold">active</span>'}</td>
+    </tr>`;
+  });
+
+  // recent logs
+  document.getElementById('recentLogs').innerHTML = AMPH.LOGS.slice(-5).reverse().map(l =>
+    `<div style="margin-bottom:8px;"><span style="color:var(--blackwave-300);">[${l.ts}]</span> <span style="color:${l.level==='CRIT'?'var(--wine-300)':l.level==='WARN'?'var(--gold-300)':'var(--gold-200)'};">${l.level}</span><br/>${l.txt}</div>`
+  ).join('');
+
+  document.getElementById('cycleN').textContent = AMPH.EXPERIMENT.current_cycle.toLocaleString();
+</script>
+</body>
+</html>

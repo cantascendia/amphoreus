@@ -1,0 +1,15 @@
+# Forbidden 路径 — 触及任一即跳过 codex 上传，且 PreToolUse hook 强制双签
+# Amphoreus：保护原作设定 + Python 关键文件
+
+# 设定基底（原作 CANON）— 禁止 AI 自由改写
+lore/
+docs/design_v2.md
+
+# Python 套壳关键代码（DB schema 不能 vibe）
+scripts/init_db.py
+
+# 通用安全
+secrets/
+keys/
+.env
+.env.*

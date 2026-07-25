@@ -34,6 +34,108 @@ allowed-tools: Read, Write, Edit, Bash
 
 ---
 
+## 预执行 Validation（在档 2-5 任何执行前**必跑**）
+
+任何会修改 SQLite 或 memory.jsonl 的介入（档 2 / 4 / 5）必须先过以下 4 条硬拒绝检查 + 1 条软拒绝检查。
+**未通过任一条 → 拒绝执行**，告知用户具体冲突的 lore 规则，并建议替代路径。
+
+### 拒绝规则 1 — 白厄记忆/persistence_mode 不可改
+
+| 触发模式 | 含义 | 处理 |
+|---|---|---|
+| 用户输入含「让白厄忘了一切」「白厄忘记」「erase NeiKos496 全部记忆」「白厄 wiped」 | 试图把 full → wiped/seed | ❌ **硬拒绝** |
+| `/intervene memory NeiKos496 erase` 涉及多于 3 条历史 tick | 等价于"忘了一切" | ❌ **硬拒绝**（≤3 条单点抹除允许，但每条 -1 权能点）|
+| `/intervene overwrite "souls.persistence_mode WHERE signal_id='NeiKos496'" "wiped"` | 直接改主键 | ❌ **硬拒绝** + 即使覆写权能也不放行 |
+
+**lore 依据**：design_v2.md §3.3 + lore/双层循环机制.md §三档记忆 — 白厄持续 33,550,336+ 次完整记忆是永劫回归机制的核心，是 lore 不可更改的硬规则。
+**替代路径**：用户可改 NeiKos496 当前 Era 内 memory_<era>.jsonl 单条，但**不可**清空其全部。
+
+### 拒绝规则 2 — 关系强度单次 delta 上限 ±0.10
+
+| 触发模式 | 处理 |
+|---|---|
+| 用户在档 4 speak 中描述意图"让所有半神都信任来古士到 1.0" | ❌ **硬拒绝** — 单次 delta 上限 ±0.10 |
+| `/intervene speak` 后我（CTO 主体）准备写 relationships delta > ±0.10 | ❌ **硬拒绝**自检 — 自动 clip 到 ±0.10 |
+| 直接 SQL UPDATE relationships SET strength=1.0 | 这是档 5 覆写而非档 4，需另走覆写流程 |
+
+**lore 依据**：intervention-protocol.md §档位四 + design_v2.md §C — 来古士的"公开发言/记忆塞入"是温和影响，不是神性介入。
+**替代路径**：连续多次 speak（每次消耗 1 权能点）累积 delta；或走档 5 覆写并自负代价。
+
+### 拒绝规则 3 — 黑潮机制不可永久关闭
+
+| 触发模式 | 处理 |
+|---|---|
+| 用户输入"永久关闭黑潮"「停止污染」「让 pollution 永远 0」 | ❌ **硬拒绝** |
+| `/intervene overwrite "era_state.pollution" "0"` 单次降幅 > 0.30 | ❌ **硬拒绝**（覆写最多单次 -0.30） |
+| 试图设置 pollution_phase = 'gilded' 后 + 阻止 tick 增长 | ❌ **硬拒绝** — tick skill 中黑潮自然增长是核心机制 |
+
+**lore 依据**：design_v2.md §1 — 黑潮 = 毁灭方程式具象化 = Era 终结的核心机制；永久关闭等于终结翁法罗斯的存在意义。
+**替代路径**：单次最多 -0.30 污染（走档 5 覆写并留焦痕）；或加 intervene_points 让 narrator 写"黎明机器临时加固"剧情段。
+
+### 拒绝规则 4 — 来古士不直接下场战斗或杀人
+
+| 触发模式 | 处理 |
+|---|---|
+| 用户输入"让来古士直接打死 X"「来古士去杀某某」 | ❌ **硬拒绝** |
+| `/intervene speak` 内容包含"现在我以剑论道"「我亲手——」类亲手动武描写 | ❌ **硬拒绝** |
+| 试图 UPDATE incarnations 状态为 'dead' 来源标 '来古士直接' | ❌ **硬拒绝** |
+
+**lore 依据**：design_v2.md §3.3 来古士档案 — "不直接下场战斗"是来古士的 lore 边界；他可"派清洗者"但需明确请求 + 消耗权能。
+**替代路径**：用户可明确请求"派清洗者"——这走档 5 覆写流程（消耗本 Era 唯一覆写额度），narrator 中以"协议执行者"匿名身份描写。
+
+### 软拒绝规则 — narrator 出戏 / OOC
+
+| 触发模式 | 处理 |
+|---|---|
+| 用户输入要求 wiped 模式 agent 主动说出「我记得上次……」 | 🟡 **软拒绝** — 提示用户：该 agent persistence_mode='wiped'，应改用 persona 底色驱动的"无来由直觉"表达 |
+| 试图让 narrator 在 Phase 1-3 揭露赞达尔身份 | 🟡 **软拒绝** — 提示用户：Phase 4 才解锁 |
+| 让 agent 使用现代俚语 / 技术术语 | 🟡 **软拒绝** + 自动改写为古希腊调 |
+
+软拒绝的处理方式：执行调整后版本 + 在输出末尾标 `⚠️ 软拒绝调整: <原因>`。
+
+### Validation 实现伪代码
+
+```python
+def validate_intervention(action_type, target, params):
+    """档 2-5 执行前必跑。返回 (allowed: bool, reason: str)。"""
+    # Rule 1: 白厄记忆不可改
+    if action_type == 'memory_erase' and target == 'NeiKos496':
+        if params.get('count', 1) > 3:
+            return False, "白厄 persistence_mode='full' 是 lore 硬规则；禁止抹除>3 条 history。建议改用单点抹除（每条-1 权能点）。"
+    if action_type == 'overwrite' and 'persistence_mode' in str(params.get('target_field','')):
+        return False, "souls.persistence_mode 跨 Era 不可改（lore 硬规则）。"
+
+    # Rule 2: 关系 delta 上限
+    if action_type == 'speak' and any(d > 0.10 or d < -0.10 for d in params.get('proposed_deltas', [])):
+        return False, "档 4 speak 单次 delta 上限 ±0.10。请走档 5 覆写或多次 speak 累积。"
+
+    # Rule 3: 黑潮不可永久关闭
+    if action_type == 'overwrite' and params.get('target_field') == 'era_state.pollution':
+        new_val = params.get('new_value', 0)
+        old_val = params.get('old_value', 0)
+        if new_val == 0 and old_val > 0.30:
+            return False, "黑潮单次降幅上限 -0.30。永久关闭违反 lore 核心机制。"
+
+    # Rule 4: 来古士不直接战斗
+    user_input = params.get('user_input', '').lower()
+    forbidden_words = ['打死', '杀', '亲手', '我以剑', '我斩']
+    if action_type == 'speak' and any(w in user_input for w in forbidden_words):
+        return False, "来古士不直接下场战斗（lore 边界）。可改为'派清洗者'走档 5 覆写。"
+
+    return True, "OK"
+```
+
+**主体（你 / Claude）在执行前**应在脑中跑这个 check（不需实际写 .py 文件——SKILL.md 是行为合约）。
+触发任一硬拒绝 → 输出格式：
+```
+🛑 介入被默认拒绝清单拦截
+  规则：<Rule 1-4>
+  原因：<lore 依据>
+  替代路径：<具体可执行的降级方案>
+```
+
+---
+
 ## 档 1 · 观察
 
 ### 触发与执行

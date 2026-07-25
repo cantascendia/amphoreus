@@ -1,0 +1,214 @@
+/* Amphoreus site — layout + view-mode-aware overrides
+   Built on top of ../colors_and_type.css */
+
+@import url('../colors_and_type.css');
+
+/* ---------- Page shell -------------------------------------------------- */
+html, body { margin: 0; min-height: 100vh; }
+body {
+  background:
+    radial-gradient(ellipse at 22% 8%, var(--marble-warm) 0%, var(--marble) 55%, var(--marble-cool) 100%);
+  background-attachment: fixed;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* Lygus / cyber view — overrides palette globally */
+body.view-lygus {
+  background: var(--bg-cyber-deep);
+  color: var(--gold-200);
+  font-family: var(--font-mono);
+}
+body.view-lygus h1, body.view-lygus h2, body.view-lygus h3, body.view-lygus h4 {
+  color: var(--gold-300);
+  font-family: var(--font-mono);
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+body.view-lygus h1::before { content: '> '; color: var(--blackwave-300); }
+body.view-lygus h2::before { content: '## '; color: var(--blackwave-300); }
+body.view-lygus h3::before { content: '### '; color: var(--blackwave-300); }
+body.view-lygus p, body.view-lygus li { font-family: var(--font-mono); font-size: 13px; line-height: 1.7; }
+body.view-lygus .amph-card,
+body.view-lygus .amph-panel,
+body.view-lygus article {
+  background: rgba(40, 35, 25, 0.4) !important;
+  border-color: rgba(123, 191, 180, 0.18) !important;
+  color: var(--gold-100);
+}
+body.view-lygus .amph-caption { color: var(--blackwave-300); font-family: var(--font-mono); }
+body.view-lygus a { color: var(--gold-200); }
+body.view-lygus .scanline { display: block !important; }
+
+/* CRT scanlines for lygus view */
+.scanline {
+  display: none;
+  position: fixed; inset: 0; pointer-events: none; z-index: 100;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0) 0,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.18) 3px,
+    rgba(0,0,0,0) 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Sidebar ----------------------------------------------------- */
+.amph-sidebar {
+  position: sticky; top: 0; height: 100vh;
+  border-right: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--marble-warm) 80%, transparent);
+  backdrop-filter: blur(8px);
+  display: flex; flex-direction: column;
+  padding: 24px 18px 18px;
+  box-sizing: border-box;
+  overflow: auto;
+}
+body.view-lygus .amph-sidebar {
+  background: rgba(13, 10, 18, 0.85);
+  border-right-color: rgba(123, 191, 180, 0.2);
+}
+
+.amph-brand {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: var(--ink-700);
+  background-image: none !important;
+  padding-bottom: 18px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+body.view-lygus .amph-brand { color: var(--gold-200); }
+.amph-brand svg { color: var(--bronze-500); flex: 0 0 auto; }
+body.view-lygus .amph-brand svg { color: var(--gold-300); }
+.amph-brand-cn { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-700); }
+.amph-brand-en { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em; color: var(--bronze-500); margin-top: 2px; }
+body.view-lygus .amph-brand-cn { font-family: var(--font-mono); color: var(--gold-200); }
+body.view-lygus .amph-brand-en { color: var(--blackwave-300); }
+
+.amph-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; }
+.amph-nav-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+  padding: 10px 12px;
+  color: var(--ink-500); text-decoration: none;
+  background-image: none !important;
+  border-left: 2px solid transparent;
+  transition: all 200ms var(--ease);
+}
+.amph-nav-item:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); color: var(--ink-700); }
+.amph-nav-item.is-active {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-left-color: var(--gold);
+  color: var(--ink-700);
+}
+.amph-nav-cn { font-family: var(--font-display); font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.amph-nav-en { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; color: var(--bronze-500); white-space: nowrap; flex-shrink: 0; }
+body.view-lygus .amph-nav-cn { font-family: var(--font-mono); text-transform: none; letter-spacing: 0.04em; }
+body.view-lygus .amph-nav-item { color: var(--gold-100); }
+body.view-lygus .amph-nav-item:hover { background: rgba(123,191,180,0.08); }
+body.view-lygus .amph-nav-item.is-active { background: rgba(184,147,42,0.18); border-left-color: var(--gold-300); color: var(--gold-200); }
+
+.amph-sidebar-foot { padding-top: 14px; border-top: 1px solid var(--hairline-soft); }
+.amph-viewtoggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--hairline); margin-bottom: 12px; }
+.amph-viewtoggle button {
+  background: transparent; border: 0; padding: 8px 6px;
+  cursor: pointer; color: var(--fg-2);
+  display: flex; flex-direction: column; gap: 2px; align-items: center;
+  font-family: inherit;
+}
+.amph-viewtoggle button .cn { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.amph-viewtoggle button .en { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em; color: var(--bronze-500); }
+.amph-viewtoggle button.is-on { background: var(--ink-700); color: var(--gold-200); }
+.amph-viewtoggle button.is-on .en { color: var(--blackwave-300); }
+body.view-lygus .amph-viewtoggle { border-color: rgba(123,191,180,0.3); }
+
+.amph-admin { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px; }
+.amph-admin .dot { width: 8px; height: 8px; background: var(--gold); box-shadow: 0 0 12px var(--gold-300); border-radius: 50%; flex: 0 0 auto; margin-top: 5px; animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.amph-admin > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.amph-admin .who { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-700); line-height: 1.3; }
+.amph-admin .sub { font-family: var(--font-mono); font-size: 9px; color: var(--bronze-500); letter-spacing: 0.06em; line-height: 1.3; }
+body.view-lygus .amph-admin .who { color: var(--gold-200); font-family: var(--font-mono); text-transform: none; letter-spacing: 0.04em; }
+
+/* ---------- Main area --------------------------------------------------- */
+main.amph-main { padding: 36px 56px 80px; min-width: 0; }
+
+.amph-page-header {
+  display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 22px; margin-bottom: 32px; gap: 32px;
+}
+.amph-page-header .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--bronze-500); text-transform: uppercase; margin-bottom: 8px; }
+.amph-page-header h1 { margin: 0; font-size: 56px; white-space: nowrap; }
+body.view-lygus .amph-page-header { border-bottom-color: rgba(123,191,180,0.25); }
+body.view-lygus .amph-page-header h1 { font-size: 28px; }
+
+/* ---------- Cards / panels --------------------------------------------- */
+.amph-card {
+  background: color-mix(in srgb, var(--marble-warm) 60%, var(--marble));
+  border-top: 1px solid var(--hairline);
+  padding: 20px 22px;
+  position: relative;
+}
+.amph-card.bordered { border: 1px solid var(--hairline); border-top-width: 2px; }
+.amph-card .corner { position: absolute; width: 10px; height: 10px; border-color: var(--bronze); }
+.amph-card .corner.tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+.amph-card .corner.br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+/* ---------- Stat / signal ---------------------------------------------- */
+.amph-stat { display: flex; flex-direction: column; gap: 4px; }
+.amph-stat .num { font-family: var(--font-display); font-weight: 600; font-size: 44px; letter-spacing: 0.04em; color: var(--ink-700); line-height: 1; }
+.amph-stat .lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bronze-500); }
+body.view-lygus .amph-stat .num { color: var(--gold-200); font-family: var(--font-mono); font-size: 28px; }
+
+/* ---------- Bars -------------------------------------------------------- */
+.amph-bar { height: 6px; background: var(--marble-cool); border: 1px solid var(--hairline-soft); position: relative; overflow: hidden; }
+.amph-bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); }
+.amph-bar.tide > span { background: linear-gradient(90deg, var(--blackwave-violet), var(--blackwave-300)); }
+body.view-lygus .amph-bar { background: rgba(255,255,255,0.04); border-color: rgba(123,191,180,0.2); }
+
+/* ---------- Tabular ---------------------------------------------------- */
+.amph-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.amph-table th { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--hairline); font-family: var(--font-display); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bronze-500); font-weight: 500; }
+.amph-table td { padding: 12px 14px; border-bottom: 1px solid var(--hairline-soft); vertical-align: middle; }
+.amph-table tr:hover td { background: color-mix(in srgb, var(--gold) 5%, transparent); }
+body.view-lygus .amph-table th { color: var(--blackwave-300); font-family: var(--font-mono); }
+body.view-lygus .amph-table td { font-family: var(--font-mono); font-size: 12px; }
+body.view-lygus .amph-table tr:hover td { background: rgba(184,147,42,0.06); }
+
+/* ---------- Badges ----------------------------------------------------- */
+.b { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--hairline); }
+.b.gold { color: var(--gold-700); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.b.wine { color: var(--wine-500); border-color: var(--wine-500); }
+.b.tide { color: var(--blackwave-300); border-color: var(--blackwave-500); background: color-mix(in srgb, var(--blackwave-500) 18%, transparent); }
+.b.bronze { color: var(--bronze-700); border-color: var(--bronze); }
+
+.b.path-destruction { color: var(--wine-500); border-color: var(--wine-500); }
+.b.path-erudition { color: var(--blackwave-500); border-color: var(--blackwave-500); }
+.b.path-beauty, .b.path-romance { color: var(--gold-700); border-color: var(--gold); }
+.b.path-strife { color: var(--wine-300); border-color: var(--wine-300); }
+
+/* ---------- Twin moons motif ------------------------------------------- */
+.twinmoons { display: inline-flex; gap: 6px; align-items: center; }
+.twinmoons .m { width: 14px; height: 14px; border-radius: 50%; }
+.twinmoons .red { background: var(--moon-red); box-shadow: 0 0 12px color-mix(in srgb, var(--moon-red) 40%, transparent); }
+.twinmoons .gold { background: var(--moon-gold); box-shadow: 0 0 12px color-mix(in srgb, var(--moon-gold) 40%, transparent); }
+
+/* Mobius motif */
+.mobius { display: inline-block; animation: spin 18s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Reusable hairline double */
+.amph-hairline2 {
+  height: 5px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+  margin: 32px 0; position: relative;
+}
+.amph-hairline2::after { content: '✦'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--bg-page); color: var(--bronze); padding: 0 14px; font-size: 13px; }
+body.view-lygus .amph-hairline2::after { background: var(--bg-cyber-deep); content: '──'; color: var(--blackwave-300); font-family: var(--font-mono); }
+
+/* Responsive squeeze */
+@media (max-width: 980px) {
+  body { grid-template-columns: 1fr; }
+  .amph-sidebar { position: static; height: auto; }
+  main.amph-main { padding: 24px; }
+}

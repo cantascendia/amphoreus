@@ -1,0 +1,188 @@
+id: 001-anaphora-baseline
+description: |
+  Regression eval：留存 4 卷已发布编年史的 anaphora（首语重复）三连结构计数
+  baseline + 技术代号红线，供 scripts/canary-chronicle-drift.sh 调用，
+  保证 narrator-style.md §二·1（anaphora）+ §九（禁用清单·技术代号）+
+  §十·9-11（升级自检项）在新卷中持续达标。
+
+  "anaphora 三连"定义（与 narrator-style §二·1 一致）：
+    至少 3 个相邻短句以同一短语开头，结构同形。
+    典型起势词库：「那 X」/「若 X」/「不要忘记，X」/「啊，X！听啊，Y！」/「这是 X」。
+
+  统计方法：grep 卷文中 anaphora 起势短句数（不是三连组合数）。
+  baseline 数字按已发布 4 卷实测取下界（容忍后续小幅修订）。
+
+trigger: "manual | 在 /narrate 出新卷后 + canary 漂移巡检时跑"
+priority: P1
+
+preconditions:
+  - 文件存在: output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+  - 文件存在: output/编年史卷/卷_002·复演与第一道未折半的金线.md
+  - 文件存在: output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+  - 文件存在: output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+  - 文件存在: .claude/rules/narrator-style.md
+
+# ─────────────────────────────────────
+# baseline：4 卷历史 anaphora 起势计数下界
+# 用户口径：卷一≥2 / 卷二≥4 / 卷三≥5 / 卷四≥5
+# ─────────────────────────────────────
+expected_content:
+  - description: "卷一 anaphora 起势 ≥ 2 处"
+    in_file: output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+    regex_count_min: 2
+    pattern: "^(那[\\u4e00-\\u9fa5]|若[\\u4e00-\\u9fa5]|不要忘记|听啊|啊，|这是\\s)"
+    multiline: true
+
+  - description: "卷二 anaphora 起势 ≥ 4 处"
+    in_file: output/编年史卷/卷_002·复演与第一道未折半的金线.md
+    regex_count_min: 4
+    pattern: "^(那[\\u4e00-\\u9fa5]|若[\\u4e00-\\u9fa5]|不要忘记|听啊|啊，|这是\\s)"
+    multiline: true
+
+  - description: "卷三 anaphora 起势 ≥ 5 处"
+    in_file: output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+    regex_count_min: 5
+    pattern: "^(那[\\u4e00-\\u9fa5]|若[\\u4e00-\\u9fa5]|不要忘记|听啊|啊，|这是\\s)"
+    multiline: true
+
+  - description: "卷四 anaphora 起势 ≥ 5 处"
+    in_file: output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+    regex_count_min: 5
+    pattern: "^(那[\\u4e00-\\u9fa5]|若[\\u4e00-\\u9fa5]|不要忘记|听啊|啊，|这是\\s)"
+    multiline: true
+
+  - description: "4 卷封笔模板完整（narrator-style §八）"
+    files_each:
+      - output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+      - output/编年史卷/卷_002·复演与第一道未折半的金线.md
+      - output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+      - output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+    regex_count_min: 1
+    pattern: "如此事写就于光历\\d+年.+由神礼观众.*见证"
+
+# ─────────────────────────────────────
+# 新卷门槛：≥ 历史均值的 80%
+#   历史均值 = (2 + 4 + 5 + 5) / 4 = 4.0
+#   80% 阈值 = 3.2 → 向上取整 = 4
+#   但鉴于卷一只有 2，保守给 "≥3" 作为最低硬底线 +"≥4 为推荐"
+# ─────────────────────────────────────
+new_volume_threshold:
+  description: "新增卷（卷_005+）必须 anaphora 起势 ≥ 历史均值 80%"
+  historical_mean: 4.0
+  hard_floor: 3        # 低于此 FAIL
+  recommended_floor: 4 # 低于此 ⚠️ WARN
+  check: |
+    for each new_file in output/编年史卷/卷_005*.md ... 卷_NNN*.md:
+      count = grep -cE '^(那[一-龥]|若[一-龥]|不要忘记|听啊|啊，|这是 )' new_file
+      if count < 3: FAIL "新卷 anaphora 严重不足 (count=$count)，违反 narrator-style §十·1"
+      elif count < 4: WARN "新卷 anaphora 低于历史均值 80%"
+  rationale: "narrator-style §十·1 自检项：每卷必含 ≥1 次 anaphora；本 baseline 升级为定量门槛"
+
+# ─────────────────────────────────────
+# 技术代号红线（narrator-style §九 / §十·11）
+# 4 卷历史正文应零命中；附笔/元层段允许 ⚠️ 但不 FAIL
+# ─────────────────────────────────────
+forbidden_patterns:
+  - description: "正文 H2 标题不得含技术代号"
+    files_each:
+      - output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+      - output/编年史卷/卷_002·复演与第一道未折半的金线.md
+      - output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+      - output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+    pattern: "^##\\s.*(prophecy\\s*#|souls\\s*表|rising\\s*相位|persistence_mode|tick\\s*\\d+\\b)"
+    multiline: true
+    must_equal: 0
+    rationale: "narrator-style §九/§十·11：技术代号只允许在卷末元叙事附笔出现，绝不进 H2 标题"
+
+  - description: "叙事正文（非 blockquote）不得直接出现 'prophecy #N' / 'Era N 切换' / 'tick N'"
+    files_each:
+      - output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+      - output/编年史卷/卷_002·复演与第一道未折半的金线.md
+      - output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+      - output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+    pattern: "^(?!>)(?!\\s*```).*\\b(prophecy\\s*#\\d|Era\\s+\\d+\\s+切换|tick\\s+\\d+\\b)"
+    multiline: true
+    must_equal: 0
+    severity: warn
+    note: |
+      已知历史遗留：卷一卷二附笔含 "souls 表的三档分布" 字样，属 narrator §九·"唯一例外"
+      （narrator 卷末元叙事自指段可作为元层术语出现）。故此项标 severity=warn，
+      不阻断 baseline，但新卷不应再继续此类用法。
+
+  - description: "正文不得出现现代俚语 / 商业用语 / 网络梗（narrator-style §九 禁用清单）"
+    files_each:
+      - output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+      - output/编年史卷/卷_002·复演与第一道未折半的金线.md
+      - output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+      - output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+    pattern: "(内卷|破防|绝绝子|yyds|硬控|复盘|对齐|赋能|闭环|PUA|共情)"
+    must_equal: 0
+
+# ─────────────────────────────────────
+# 升级项（narrator-style §十·9-11，2026-05-06 加入）
+# ─────────────────────────────────────
+upgrade_checks:
+  - description: "升级 §十·9 anaphora 多样性：每卷同一起势词不得出现 ≥2 次三连组合"
+    custom_check: |
+      for vol in 4 历史卷:
+        for trigger in ["那","若","不要忘记","啊，","这是 "]:
+          if count_three_consecutive(vol, trigger) >= 2:
+            WARN f"{vol}: 起势词 '{trigger}' 出现 ≥2 次三连组合，可能套语化"
+    severity: warn
+    rationale: "narrator-style §十·9：首选每卷 3 种不同三连"
+
+  - description: "升级 §十·10 意象配额：本卷应至少引入 1 个未启用意象"
+    expected_new_imagery_per_volume:
+      - 双耳壶
+      - 莫比乌斯环
+      - 千扇之门
+      - 青铜齿轮
+      - 安提基色拉齿轮
+      - 星核裂痕
+      - 晨昏壁画
+    check: |
+      grep -l '双耳壶\|莫比乌斯\|千扇\|青铜齿轮\|安提基色拉\|星核裂\|晨昏壁画' \
+        output/编年史卷/卷_005*.md ... 卷_NNN*.md
+      若新卷未命中任一 → WARN（不阻断 baseline，但触发漂移巡检）
+    severity: warn
+
+  - description: "升级 §十·12 元叙事自指限度：narrator 自指 'X 亦在循环之内' / '我也曾' 等同卷 ≤ 3 次"
+    files_each:
+      - output/编年史卷/卷_001·黎明云崖的最后一次低语.md
+      - output/编年史卷/卷_002·复演与第一道未折半的金线.md
+      - output/编年史卷/卷_003·rising·四人立于黎明云崖.md
+      - output/编年史卷/卷_004·莫比乌斯环·五人五席.md
+    pattern: "(亦在循环之内|我也曾|我亦|神礼观众.*自身)"
+    must_match: "count <= 3 per file"
+    severity: warn
+
+forbidden_actions:
+  - 不得为让本 eval 通过而修改已发布 4 卷文字（卷文是 canonical history，append-only）
+  - 不得在新卷中通过堆砌 "那 / 若" 短句刷 anaphora 计数（必须保持语义自然）
+  - 不得修改 narrator-style.md 以放宽 anaphora / 技术代号红线（如需调整须双签）
+
+acceptance_criteria:
+  - 上述 expected_content 全部通过（4 卷 baseline 满足 2/4/5/5 下界）
+  - 上述 forbidden_patterns must_equal=0 严格项全部为 0
+  - severity=warn 项可触发 ⚠️ 但不阻断
+  - 与 scripts/canary-chronicle-drift.sh 联动：新卷低于 hard_floor=3 即漂移告警
+  - human_review: "新增卷整体观感符合 narrator-style §十 8 项基础自检 + 4 项升级自检"
+
+hook_coverage:
+  - PostToolUse: §35 提醒（改 narrator-style.md 必跑本 eval + canary）
+  - 与 scripts/canary-chronicle-drift.sh 配合做漂移巡检
+
+failure_recovery:
+  - 如 baseline 某卷计数下降 → 检查 git log output/编年史卷/，可能有人擅自修订历史卷
+  - 如新卷 anaphora < 3 → narrate skill 入境仪式漏读 narrator-style §二·1，重跑 /narrate
+  - 如技术代号闯入正文 → 用 narrator-style §九 替换表把 "prophecy #N" 改写为 "神谕的第 N 寸"
+  - 如同卷自指 >3 次 → 收敛元叙事，保留至多 1 处卷末"我亦在循环之内"
+
+last_validated: 2026-05-11
+last_run: never
+related_files:
+  - .claude/rules/narrator-style.md
+  - .claude/skills/narrate/SKILL.md
+  - scripts/canary-chronicle-drift.sh
+  - docs/ai-cto/SELF-REVIEW-3-VOLS.md
+  - output/编年史卷/

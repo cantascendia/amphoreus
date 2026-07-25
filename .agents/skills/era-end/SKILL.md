@@ -7,7 +7,7 @@ allowed-tools: Read, Write, Edit, Bash
 # /era-end · 再创世仪式
 
 > 这是 Phase 1 的"压轴 skill"——验证记忆三档的物理实现。
-> 关联文件：`.Codex/rules/sqlite-conventions.md` §八（跨 Era spawn 处理）、`lore/双层循环机制.md` §五。
+> 关联文件：`.claude/rules/sqlite-conventions.md` §八（跨 Era spawn 处理）、`lore/双层循环机制.md` §五。
 
 ---
 
@@ -42,7 +42,7 @@ con.close()
 
 ## 第 2 步 · 写终卷 doomsday.md
 
-调用 `/narrate` 的"Era 终末特殊卷"分支（详见 `.Codex/skills/narrate/SKILL.md` 末尾）。
+调用 `/narrate` 的"Era 终末特殊卷"分支（详见 `.claude/skills/narrate/SKILL.md` 末尾）。
 
 输出至 `eras/era_NNN/doomsday.md`，800-1500 字，结构：
 
@@ -78,7 +78,7 @@ con.close()
 output/编年史卷/卷 NNN · 〈本 Era 主题命名〉.md
 ```
 
-主题命名由我（Codex）根据本 Era 的核心张力起一个章名，如：
+主题命名由我（Claude）根据本 Era 的核心张力起一个章名，如：
 - 「金线与思辨之间的窄门」
 - 「黎明云崖的最后一次低语」
 - 「黄金日子里的低语」
@@ -218,6 +218,29 @@ done
 
 下一 tick 起，请用 /tick 推进 Era 002 的第一日。
 ```
+
+---
+
+## 第 7 步 · 同步 site/data.js（**必须**，与 tick skill §5.5 对齐）
+
+Era 切换是项目最大的状态变化——必须重新烘焙 site 可视化数据：
+
+```bash
+PYTHONIOENCODING=utf-8 python scripts/build_site_data.py
+```
+
+无 `--era` 参数时脚本**自动检测** `eras/` 下最大编号 era（即刚 spawn 的新 Era）。
+预期输出形如：`[ok] wrote site\data.js  (XXXXX bytes)  era_id=2  tick=0`。
+
+如失败 → era-end **不算完成**，定位 fix 后重跑此步。
+如希望保留旧 Era 视图（叙事回溯需要），可显式 `python scripts/build_site_data.py --era 1`。
+
+---
+
+## 第 8 步 · 触发跨模型 review（codex-bridge / 通过 Stop hook 异步）
+
+如 `scripts/business-paths.txt` 含 `eras/` 或 `output/` 路径——本次 commit 后 Stop hook 会自动调 codex-bridge，gpt-5.5 跑 8 维评审，结果落 `docs/ai-cto/REVIEW-QUEUE.md`。
+此步**不需用户主动操作**，但应提示用户"下次 SessionStart 自动加载 review 结果"。
 
 ---
 

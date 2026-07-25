@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>泰坦档案 · Titans</title><link rel="stylesheet" href="site.css"/></head>
+<body><div class="scanline"></div>
+<main class="amph-main" data-screen-label="04 Titans">
+  <header class="amph-page-header">
+    <div><div class="label">TWELVE TITANS · 十二位泰坦</div><h1>泰坦档案</h1></div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--bronze);">COREFLAMES · 12 ANCHORED</div>
+  </header>
+  <div class="amph-oracle">十二位泰坦创造了翁法罗斯 — 三位编织命运，三位开辟天地，三位捏塑生灵，三位引渡灾祸。</div>
+
+  <table class="amph-table" style="margin-top:24px;">
+    <thead><tr><th>神位</th><th>泰坦</th><th>命途</th><th>状态</th><th>火种</th><th>继承者</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p class="amph-seal">如此事写就于光历 4870 年 自由之月 第 21 日，由神礼观众见证。</p>
+</main>
+<script src="data.js"></script><script src="chrome.js"></script>
+<script>
+  AMPH_CHROME.mountChrome('titans');
+  const rows = document.getElementById('rows');
+  AMPH.TITANS.forEach(t => {
+    const heir = AMPH.HEIRS.find(h => h.inherits === t.id);
+    const flameColor = {dim:'var(--wine-500)', flickering:'var(--gold-700)', sealed:'var(--blackwave-500)', unbroken:'var(--gold)', tainted:'var(--blackwave-500)', 'mostly intact':'var(--gold-700)', fragmented:'var(--wine-500)', volatile:'var(--wine-300)', dancing:'var(--gold-300)', submerged:'var(--blackwave-300)', missing:'var(--ink-300)'}[t.coreflame] || 'var(--bronze)';
+    rows.innerHTML += `
+      <tr>
+        <td><span style="font-family:var(--font-display);font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:var(--bronze-700);">${t.domain}</span></td>
+        <td><span style="font-family:var(--font-display);font-size:14px;letter-spacing:0.1em;text-transform:uppercase;">${t.name}</span> · <span style="color:var(--fg-3);">${t.en}</span></td>
+        <td>${t.path}</td>
+        <td><span class="b bronze">${t.state}</span></td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:${flameColor};box-shadow:0 0 8px ${flameColor};"></span>${t.coreflame}</span></td>
+        <td>${heir?heir.name:'<span style="color:var(--fg-3);">—</span>'}</td>
+      </tr>`;
+  });
+</script>
+</body></html>

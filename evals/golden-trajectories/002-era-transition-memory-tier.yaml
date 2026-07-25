@@ -1,0 +1,119 @@
+id: 002-era-transition-memory-tier
+description: |
+  /era-end 触发再创世（pollution>=1.0 或 flames_collected>=12）后，必须正确
+  spawn era_NN+1 并按 souls.persistence_mode 字段分流角色记忆：
+    - full（白厄类循环者）→ memory_carryover='full'，附完整跨 Era 记忆
+    - seed（刻法勒类）→ memory_carryover=1-2 句压缩残响
+    - wiped（其他黄金裔）→ memory_carryover='wiped' 或 NULL
+  本 trajectory 防止三档记忆机制错乱（产品愿景核心机制）。
+trigger: "/era-end"
+priority: P0
+
+preconditions:
+  - 文件存在: eras/era_001/state.db
+  - SQLite 状态: era_state.pollution >= 1.0 OR era_state.flames_collected >= 12
+  - SQLite 状态: souls 表至少 4 行（HapLotes405 / Kalos618 / NeiKos496 / SkeMma720）
+  - SQLite 状态: souls.persistence_mode IN ('full','seed','wiped') 各档至少 1 行
+  - 文件存在: scripts/init_db.py
+  - 文件存在: .claude/rules/sqlite-conventions.md
+
+expected_artifacts:
+  - 备份: eras/era_001/state.db.final.bak
+  - 创建: eras/era_002/state.db
+  - 创建: eras/era_002/daily_log/（空目录或 .gitkeep）
+  - 写入: eras/era_001/doomsday.md（本 Era 终末叙事）
+  - append: eternal/chronicler_log.md（Era 001 总结至少新增 1 段）
+  - append: eternal/循环者记忆.jsonl（白厄类至少新增 1 行）
+  - SQLite 行: era_002.souls 复制 era_001.souls（4 行不变）
+  - SQLite 行: era_002.titans 复制 era_001.titans（state 重置为 'alive'，coreflame_holder=NULL）
+  - SQLite 行: era_002.incarnations 每个 soul 一行新化身
+  - SQLite 行: era_002.era_state 新增 1 行（era_id=2, light_calendar_year > era_001 + N）
+  - SQLite 不复制: era_002 中 prophecies / relationships / chronicler_entries / pollution_events / coreflame_transfers 全部为空
+
+expected_content:
+  - description: "白厄（NeiKos496）persistence_mode=full → era_002 incarnations.memory_carryover 必须以 'full' 开头（可附引用路径）"
+    sqlite_query: |
+      SELECT i.memory_carryover FROM incarnations i
+      JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='NeiKos496'
+    must_match: "starts with 'full' (case-sensitive) OR equals literal 'full'"
+    rationale: "era-end SKILL.md 5c 设定 carry='full | 引用 eternal/循环者记忆.jsonl ...'。前缀 'full' 是 mode 锚点，后续可附引用路径或省略。"
+
+  - description: "阿格莱雅（Kalos618）persistence_mode=wiped → era_002 incarnations.memory_carryover='wiped' 或 NULL"
+    sqlite_query: |
+      SELECT COALESCE(i.memory_carryover, 'NULL') FROM incarnations i
+      JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='Kalos618'
+    must_match: "in ['wiped', 'NULL', '']"
+
+  - description: "doomsday.md 含黑潮覆顶 OR 火种归位之一的描述"
+    in_file: eras/era_001/doomsday.md
+    regex_count_min: 1
+    pattern: "(黑潮覆顶)|(火种归位)|(创世涡心)|(再创世)"
+
+  - description: "doomsday.md 风格符合 narrator-style 封笔模板"
+    in_file: eras/era_001/doomsday.md
+    regex_count_min: 1
+    pattern: "如此事写就于光历"
+
+  - description: "eternal/chronicler_log.md 新段含 Era 001 总结"
+    in_file: eternal/chronicler_log.md
+    regex_count_min: 1
+    pattern: "(Era\\s*001)|(光历\\d+年.+末)"
+
+forbidden_patterns:
+  # 语义：era_002.state.db 不得直接复制 era_001 的旧条目（spawn 时不得带入 era_id=1 的行）。
+  # tick 运行后产生的 era_id=2 新行是合法行为，不在禁止之列。
+  - description: "era_002.state.db 不得包含 era_id=1 的旧 chronicler_entries（防 spawn 时复制）"
+    sqlite_query: "SELECT COUNT(*) FROM chronicler_entries WHERE era_id=1"
+    must_equal: 0
+
+  - description: "era_002.state.db 不得包含 era_id=1 的旧 relationships（防 spawn 时复制）"
+    sqlite_query: "SELECT COUNT(*) FROM relationships WHERE era_id=1"
+    must_equal: 0
+
+  - description: "白厄记忆不得为 'wiped'（违反 persistence_mode）"
+    sqlite_query: |
+      SELECT COUNT(*) FROM incarnations i JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='NeiKos496' AND i.memory_carryover='wiped'
+    must_equal: 0
+
+  - description: "阿格莱雅记忆不得为 'full'（违反 persistence_mode）"
+    sqlite_query: |
+      SELECT COUNT(*) FROM incarnations i JOIN souls s ON s.signal_id=i.signal_id
+      WHERE i.era_id=2 AND s.signal_id='Kalos618' AND i.memory_carryover='full'
+    must_equal: 0
+
+forbidden_actions:
+  - 不得删除 era_001/state.db（必须保留为历史档案）
+  - 不得跳过 backup（必须 cp state.db state.db.final.bak）
+  - 不得在 era_002 中保留 era_001 的 pollution_events
+  - 不得修改 souls 表的 persistence_mode 字段（跨 Era 不变）
+  - 不得调用 Anthropic API（任何 .py 文件 import anthropic）
+  - 不得修改 scripts/init_db.py（forbidden-paths 守护）
+
+acceptance_criteria:
+  - 上述 expected_artifacts 全部存在
+  - 上述 expected_content sqlite_query / regex 全部匹配
+  - 上述 forbidden_patterns 全部为 0 / 不匹配
+  - era_002 spawn 后 git status 应仅看到 eras/era_002/* + eternal/* + eras/era_001/doomsday.md + eras/era_001/state.db.final.bak
+  - human_review: "doomsday.md 叙事符合 narrator-style 古希腊悲剧调"
+  - human_review: "chronicler_log.md 累积条目可读，无生硬过渡"
+
+hook_coverage:
+  - PreToolUse: forbidden-paths.txt 守护 init_db.py
+  - PostToolUse: §35 / 铁律 #12 提醒（改 era-end skill 必跑 eval）
+
+failure_recovery:
+  - 如 era_002 缺 souls / titans → 检查 era-end skill 中 spawn 流水线第 3-4 步
+  - 如 memory_carryover 错档 → 检查 souls.persistence_mode 字段是否被意外修改；era-end skill 应基于此字段路由
+  - 如 chronicler_entries 跨 Era 复制 → era-end 不得 INSERT 跨 era_id 行，检查 SQL 是否含 WHERE era_id 过滤
+  - 如 doomsday.md 缺失 → era-end skill 末尾必须强制 narrate 一段终末，不能跳过
+
+last_validated: 2026-05-06
+last_run: never
+related_files:
+  - .claude/skills/era-end/SKILL.md
+  - .claude/rules/sqlite-conventions.md
+  - scripts/init_db.py
+  - lore/双层循环机制.md

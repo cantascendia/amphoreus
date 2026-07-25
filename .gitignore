@@ -30,3 +30,12 @@ output/编年史卷/*.draft.md
 *.swo
 .DS_Store
 Thumbs.db
+
+# ai-playbook
+.claude/agent-logs/
+docs/ai-cto/.codex-bridge.lock/
+docs/ai-cto/.codex-quota-cooldown
+docs/ai-cto/CODEX-REVIEW-LOG.md
+
+# CTO harness 升级备份（本地留存，不入库）
+.claude/*.bak-*/
