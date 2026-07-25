@@ -36,3 +36,6 @@ Thumbs.db
 docs/ai-cto/.codex-bridge.lock/
 docs/ai-cto/.codex-quota-cooldown
 docs/ai-cto/CODEX-REVIEW-LOG.md
+
+# CTO harness 升级备份（本地留存，不入库）
+.claude/*.bak-*/
